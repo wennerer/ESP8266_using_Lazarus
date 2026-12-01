@@ -154,20 +154,31 @@ begin
   // create program source
   NewSource:='program Project1;'+
              LineEnding+
+             LineEnding+
+             '//{$Include sdkconfig.inc}'+
+             LineEnding+
+             LineEnding+
              '//uses'+ 
+             LineEnding+
              '//fmem,'+
+             LineEnding+
              '//laz_esp;'+
              LineEnding+
              LineEnding+
+             LineEnding+
              'begin'+
+             LineEnding+
              '//SerialBegin(9600);'+
              LineEnding+
              LineEnding+
-             'repeat'+ 
-             '//sleep(100);'+
+             ' repeat'+
+             LineEnding+ 
+             LineEnding+
+             '  //sleep(100);'+
              LineEnding +
              LineEnding+
-             'until false;'+
+             ' until false;'+
+             LineEnding+
              'end.';
 
   AProject.MainFile.SetSourceText(NewSource,true);
