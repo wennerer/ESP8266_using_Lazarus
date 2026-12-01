@@ -152,12 +152,15 @@ begin
   AProject.MainFileID:=0;
 
   // create program source
-  NewSource:='program Project1;'+LineEnding
-    +'begin'+LineEnding+
-    '  repeat' + LineEnding +
-    '  until false;' + LineEnding
-    +'end.'+LineEnding
-    +LineEnding;
+  NewSource:='program Project1;'+LineEnding+
+    'begin'+LineEnding+
+    LineEnding+
+    LineEnding+
+    ' repeat' + LineEnding +
+    LineEnding+
+    ' until false;' + LineEnding+
+    'end.'+LineEnding+
+    LineEnding;
   AProject.MainFile.SetSourceText(NewSource,true);
 
 

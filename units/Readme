@@ -1,0 +1,55 @@
+I downloaded the following files from here: https://github.com/ccrause/fpc-esp-freertos/tree/master. The entire repository is licensed under the Mozilla Public License, Version 2.0.--- https://www.mozilla.org/en-US/MPL/2.0/?utm_source --- I made minor changes to a few of the files.
+
+adc.pp               esp_log.pp          gsmtypes.pas    portable.pp
+ap_login.pas         esp_netif.pp        hal.pp          portmacro.pp
+core_isa.pp          esp_ota_ops.pp      http_parser.pp  projdefs.pp
+dhcpserver.pp        esp_partition.pp    i2c_obj.pas     pwm_mcpwm.pas
+eagle_soc.pp         esp_system.pp       i2c.pp          pwm_pca9685.pas
+esp_err.pp           esp_wifi.pp         ip4_addr.pp     queue.pp
+esp_event_base.pp    esp_wifi_types.pp   ip6_addr.pp     semphr.pp
+esp_event_legacy.pp  event_groups.pp     ip_addr.pp      spi_flash.pp
+esp_event.pp         fmem.pp             list.pp         task.pp
+esp_heap_caps.pp     fpclogo.inc         logtouart.pas   tcpip_adapter.pp
+esp_heap_config.pp   freertosconfig.inc  mpu6050.pas     temputils.pas
+esp_http_client.pp   freertos.pp         nextion.pas     timers.pp
+esp_http_server.pp   fthreads.pp         nvs_flash.pp    uart.pas
+esp_idf_version.pp   gpio.pp             nvs.pp          wificonnect.pas
+esp_interface.pp     gsmparser.pas       otapush.pas     xtensa_rtos.pp
+
+
+I wrote the `laz_esp` unit, and it is also licensed under the MPL 2.0.
+
+
+I converted all the other units in this folder from C headers to Pascal. 
+The original copyright applies to all files converted from the headers:
+
+* Copyright (c) 2001-2004 Swedish Institute of Computer Science.
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without modification,
+ * are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright notice,
+ *    this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright notice,
+ *    this list of conditions and the following disclaimer in the documentation
+ *    and/or other materials provided with the distribution.
+ * 3. The name of the author may not be used to endorse or promote products
+ *    derived from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+ * MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT
+ * SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT
+ * OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING
+ * IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY
+ * OF SUCH DAMAGE.
+ *
+ * This file is part of the lwIP TCP/IP stack.
+ *
+ * Author: Adam Dunkels <adam@sics.se>
+ *
+
