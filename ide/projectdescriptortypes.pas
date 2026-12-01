@@ -152,15 +152,24 @@ begin
   AProject.MainFileID:=0;
 
   // create program source
-  NewSource:='program Project1;'+LineEnding+
-    'begin'+LineEnding+
-    LineEnding+
-    LineEnding+
-    ' repeat' + LineEnding +
-    LineEnding+
-    ' until false;' + LineEnding+
-    'end.'+LineEnding+
-    LineEnding;
+  NewSource:='program Project1;'+
+             LineEnding+
+             '//uses'+ 
+             '//fmem,'+
+             '//laz_esp;'+
+             LineEnding+
+             LineEnding+
+             'begin'+
+             '//SerialBegin(9600);'+
+             LineEnding+
+             LineEnding+
+             'repeat'+ 
+             '//sleep(100);'+
+             LineEnding +
+             LineEnding+
+             'until false;'+
+             'end.';
+
   AProject.MainFile.SetSourceText(NewSource,true);
 
 
@@ -174,15 +183,6 @@ begin
                                       [ofProjectLoading,ofRegularFile]);
   //SetCaretPosInActiveEditor(Point(3,3));
 end;
-
-
-
-
-
-
-
-
-
 
 procedure SetCaretPosInActiveEditor(aPos: TPoint);
 begin
