@@ -1,0 +1,433 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CONFIG>
+  <EnvironmentOptions>
+    <NewProjectTemplateAtStart Value="SimpleESP8266Project"/>
+    <Debugger Deprecated="Backends/Class-Config moved to DebuggerOptions.xml">
+      <CallStackDlg ViewCount="0"/>
+    </Debugger>
+    <Version Value="112" Lazarus="4.99"/>
+    <Recent AlreadyPopulated="True"/>
+    <ExternalTools Version="3"/>
+    <CompilerMessagesFilename>
+      <History Count="1">
+        <Item1 Value="$(FPCSrcDir)/compiler/msg/errordu.msg"/>
+      </History>
+    </CompilerMessagesFilename>
+    <FormEditor>
+      <Rubberband>
+        <SelectionColor Value="8388608"/>
+        <CreationColor Value="128"/>
+      </Rubberband>
+    </FormEditor>
+  </EnvironmentOptions>
+  <ObjectInspectorOptions ShowHints="False" InfoBoxHeight="50">
+    <Version Value="3"/>
+  </ObjectInspectorOptions>
+  <Desktops Count="3" ActiveDesktop="esp8266desktop">
+    <Desktop1 Name="default">
+      <Desktop Version="2" FormIdCount="33">
+        <FormIdList a1="Assembler" a2="Watches" a3="BreakPoints" a4="Locals" a5="CallStack" a6="EvaluateModify" a7="Registers" a8="DbgOutput" a9="Inspect" a10="PseudoTerminal" a11="Threads" a12="DbgHistory" a13="MemViewer" a14="DbgEvents" a15="MainIDE" a16="SourceNotebook" a17="MessagesView" a18="UnitDependencies" a19="CodeExplorerView" a20="FPDocEditor" a21="ClipBrdHistory" a22="PkgGraphExplorer" a23="ProjectInspector" a24="EditorFileManager" a25="SearchResults" a26="AnchorEditor" a27="TabOrderEditor" a28="CodeBrowser" a29="IssueBrowser" a30="JumpHistory" a31="ComponentList" a32="MacroListViewer" a33="ObjectInspectorDlg"/>
+      </Desktop>
+      <Assembler>
+        <Caption Value="Assembler"/>
+      </Assembler>
+      <Watches>
+        <Caption Value="Watches"/>
+      </Watches>
+      <BreakPoints>
+        <Caption Value="BreakPoints"/>
+      </BreakPoints>
+      <Locals>
+        <Caption Value="Locals"/>
+      </Locals>
+      <CallStack>
+        <Caption Value="CallStack"/>
+      </CallStack>
+      <EvaluateModify>
+        <Caption Value="EvaluateModify"/>
+      </EvaluateModify>
+      <Registers>
+        <Caption Value="Registers"/>
+      </Registers>
+      <DbgOutput>
+        <Caption Value="DbgOutput"/>
+      </DbgOutput>
+      <Inspect>
+        <Caption Value="Inspect"/>
+      </Inspect>
+      <PseudoTerminal>
+        <Caption Value="PseudoTerminal"/>
+      </PseudoTerminal>
+      <Threads>
+        <Caption Value="Threads"/>
+      </Threads>
+      <DbgHistory>
+        <Caption Value="DbgHistory"/>
+      </DbgHistory>
+      <MemViewer>
+        <Caption Value="MemViewer"/>
+      </MemViewer>
+      <DbgEvents>
+        <Caption Value="DbgEvents"/>
+      </DbgEvents>
+      <MainIDE>
+        <Caption Value="MainIDE"/>
+      </MainIDE>
+      <SourceNotebook>
+        <Caption Value="SourceNotebook"/>
+      </SourceNotebook>
+      <MessagesView>
+        <Caption Value="MessagesView"/>
+      </MessagesView>
+      <UnitDependencies>
+        <Caption Value="UnitDependencies"/>
+      </UnitDependencies>
+      <CodeExplorerView>
+        <Caption Value="CodeExplorerView"/>
+      </CodeExplorerView>
+      <FPDocEditor>
+        <Caption Value="FPDocEditor"/>
+      </FPDocEditor>
+      <ClipBrdHistory>
+        <Caption Value="ClipBrdHistory"/>
+      </ClipBrdHistory>
+      <PkgGraphExplorer>
+        <Caption Value="PkgGraphExplorer"/>
+      </PkgGraphExplorer>
+      <ProjectInspector>
+        <Caption Value="ProjectInspector"/>
+      </ProjectInspector>
+      <EditorFileManager>
+        <Caption Value="EditorFileManager"/>
+      </EditorFileManager>
+      <SearchResults>
+        <Caption Value="SearchResults"/>
+      </SearchResults>
+      <AnchorEditor>
+        <Caption Value="AnchorEditor"/>
+      </AnchorEditor>
+      <TabOrderEditor>
+        <Caption Value="TabOrderEditor"/>
+      </TabOrderEditor>
+      <CodeBrowser>
+        <Caption Value="CodeBrowser"/>
+      </CodeBrowser>
+      <IssueBrowser>
+        <Caption Value="IssueBrowser"/>
+      </IssueBrowser>
+      <JumpHistory>
+        <Caption Value="JumpHistory"/>
+      </JumpHistory>
+      <ComponentList>
+        <Caption Value="ComponentList"/>
+      </ComponentList>
+      <MacroListViewer>
+        <Caption Value="MacroListViewer"/>
+      </MacroListViewer>
+      <ObjectInspectorDlg>
+        <Caption Value="ObjectInspectorDlg"/>
+      </ObjectInspectorDlg>
+      <CompletionWindowOptions>
+        <Width Value="320"/>
+      </CompletionWindowOptions>
+      <IDECoolBarOptions Count="2">
+        <ToolBar1 Version="1" Count="10">
+          <Button1 Name="NewUnit"/>
+          <Button2 Name="NewForm"/>
+          <Button3 Name="---------------"/>
+          <Button4 Name="Open"/>
+          <Button5 Name="Save"/>
+          <Button6 Name="SaveAll"/>
+          <Button7 Name="---------------"/>
+          <Button8 Name="Toggle between Unit and Form"/>
+          <Button9 Name="---------------"/>
+          <Button10 Name="Manage desktops"/>
+        </ToolBar1>
+        <ToolBar2 Version="1" Count="10">
+          <Break Value="True"/>
+          <Button1 Name="View Units"/>
+          <Button2 Name="View Forms"/>
+          <Button3 Name="---------------"/>
+          <Button4 Name="Change build mode"/>
+          <Button5 Name="Run program"/>
+          <Button6 Name="Pause program"/>
+          <Button7 Name="Stop program"/>
+          <Button8 Name="Step over"/>
+          <Button9 Name="Step into"/>
+          <Button10 Name="Step out"/>
+        </ToolBar2>
+      </IDECoolBarOptions>
+      <EditorToolBarOptions Version="1" Count="4">
+        <Button1 Name="IDEMainMenu/Search/itmJumpings/itmJumpToSection/itmJumpToImplementation"/>
+        <Button2 Name="IDEMainMenu/Search/itmJumpings/itmJumpBack"/>
+        <Button3 Name="IDEMainMenu/Search/itmJumpings/itmJumpForward"/>
+        <Button4 Name="---------------"/>
+      </EditorToolBarOptions>
+    </Desktop1>
+    <Desktop2 Name="default docked" DockMaster="TIDEAnchorDockMaster">
+      <Desktop Version="2" FormIdCount="33">
+        <FormIdList a1="Assembler" a2="Watches" a3="BreakPoints" a4="Locals" a5="CallStack" a6="EvaluateModify" a7="Registers" a8="DbgOutput" a9="Inspect" a10="PseudoTerminal" a11="Threads" a12="DbgHistory" a13="MemViewer" a14="DbgEvents" a15="MainIDE" a16="SourceNotebook" a17="MessagesView" a18="UnitDependencies" a19="CodeExplorerView" a20="FPDocEditor" a21="ClipBrdHistory" a22="PkgGraphExplorer" a23="ProjectInspector" a24="EditorFileManager" a25="SearchResults" a26="AnchorEditor" a27="TabOrderEditor" a28="CodeBrowser" a29="IssueBrowser" a30="JumpHistory" a31="ComponentList" a32="MacroListViewer" a33="ObjectInspectorDlg"/>
+      </Desktop>
+      <CompletionWindowOptions>
+        <Width Value="320"/>
+      </CompletionWindowOptions>
+      <IDECoolBarOptions Count="2">
+        <ToolBar1 Version="1" Count="10">
+          <Button1 Name="NewUnit"/>
+          <Button2 Name="NewForm"/>
+          <Button3 Name="---------------"/>
+          <Button4 Name="Open"/>
+          <Button5 Name="Save"/>
+          <Button6 Name="SaveAll"/>
+          <Button7 Name="---------------"/>
+          <Button8 Name="Toggle between Unit and Form"/>
+          <Button9 Name="---------------"/>
+          <Button10 Name="Manage desktops"/>
+        </ToolBar1>
+        <ToolBar2 Version="1" Count="10">
+          <Break Value="True"/>
+          <Button1 Name="View Units"/>
+          <Button2 Name="View Forms"/>
+          <Button3 Name="---------------"/>
+          <Button4 Name="Change build mode"/>
+          <Button5 Name="Run program"/>
+          <Button6 Name="Pause program"/>
+          <Button7 Name="Stop program"/>
+          <Button8 Name="Step over"/>
+          <Button9 Name="Step into"/>
+          <Button10 Name="Step out"/>
+        </ToolBar2>
+      </IDECoolBarOptions>
+      <EditorToolBarOptions Version="1" Count="4">
+        <Button1 Name="IDEMainMenu/Search/itmJumpings/itmJumpToSection/itmJumpToImplementation"/>
+        <Button2 Name="IDEMainMenu/Search/itmJumpings/itmJumpBack"/>
+        <Button3 Name="IDEMainMenu/Search/itmJumpings/itmJumpForward"/>
+        <Button4 Name="---------------"/>
+      </EditorToolBarOptions>
+      <AnchorDocking>
+        <Version Value="1"/>
+        <MainConfig>
+          <Nodes ChildCount="1">
+            <Item1 Name="MainIDE" Type="CustomSite" ChildCount="1">
+              <Bounds Width="1024" Height="768">
+                <WorkArea>
+                  <Rect Right="1920" Bottom="1036"/>
+                </WorkArea>
+              </Bounds>
+              <Item1 Name="AnchorDockSite10" Type="Layout" ChildCount="7">
+                <Bounds Top="60" Width="1024" Height="688" SplitterPos="58"/>
+                <Anchors Align="Bottom"/>
+                <Item1 Name="SourceNotebook" Type="Control">
+                  <Bounds Left="177" Width="651" Height="505"/>
+                  <Anchors Left="AnchorDockSplitter4" Right="AnchorDockSplitter3" Bottom="AnchorDockSplitter2"/>
+                  <Header Position="left"/>
+                </Item1>
+                <Item2 Name="AnchorDockSplitter2" Type="SplitterHorizontal">
+                  <Bounds Left="177" Top="505" Width="651" Height="7"/>
+                  <Anchors Left="AnchorDockSplitter4" Right="AnchorDockSplitter3"/>
+                </Item2>
+                <Item3 Name="AnchorDockSite11" Type="Pages" ChildCount="5">
+                  <Bounds Left="177" Top="512" Width="651" Height="176"/>
+                  <Anchors Left="AnchorDockSplitter4" Top="AnchorDockSplitter2" Right="AnchorDockSplitter3"/>
+                  <Item1 Name="MessagesView" Type="Control">
+                    <Bounds Width="643" Height="150"/>
+                    <Anchors Align="Client"/>
+                  </Item1>
+                  <Item2 Name="Watches" Type="Control">
+                    <Bounds Width="932" Height="119"/>
+                    <Anchors Align="Client"/>
+                  </Item2>
+                  <Item3 Name="SearchResults" Type="Control">
+                    <Bounds Width="932" Height="119"/>
+                    <Anchors Align="Client"/>
+                  </Item3>
+                  <Item4 Name="Assembler" Type="Control">
+                    <Bounds Width="932" Height="106"/>
+                    <Anchors Align="Client"/>
+                  </Item4>
+                  <Item5 Name="BreakPoints" Type="Control">
+                    <Bounds Width="937" Height="106"/>
+                    <Anchors Align="Client"/>
+                  </Item5>
+                </Item3>
+                <Item4 Name="AnchorDockSplitter3" Type="SplitterVertical">
+                  <Bounds Left="828" Width="9" Height="688"/>
+                </Item4>
+                <Item5 Name="AnchorDockSite12" Type="Pages" ChildCount="2">
+                  <Bounds Left="837" Width="187" Height="688"/>
+                  <Anchors Left="AnchorDockSplitter3"/>
+                  <Item1 Name="CodeExplorerView" Type="Control">
+                    <Bounds Width="179" Height="662"/>
+                    <Anchors Align="Client"/>
+                  </Item1>
+                  <Item2 Name="ComponentList" Type="Control">
+                    <Bounds Width="159" Height="626"/>
+                    <Anchors Align="Client"/>
+                  </Item2>
+                </Item5>
+                <Item6 Name="ObjectInspectorDlg" Type="Control">
+                  <Bounds Width="173" Height="688"/>
+                  <Anchors Right="AnchorDockSplitter4"/>
+                </Item6>
+                <Item7 Name="AnchorDockSplitter4" Type="SplitterVertical">
+                  <Bounds Left="173" Width="4" Height="688"/>
+                </Item7>
+              </Item1>
+            </Item1>
+          </Nodes>
+        </MainConfig>
+        <Settings FloatingWindowsOnTop="True"/>
+      </AnchorDocking>
+    </Desktop2>
+    <Desktop3 Name="esp8266desktop" DockMaster="TIDEAnchorDockMaster">
+      <Desktop Version="2" FormIdCount="33">
+        <FormIdList a1="MainIDE" a2="SourceNotebook" a3="Assembler" a4="Watches" a5="BreakPoints" a6="Locals" a7="CallStack" a8="EvaluateModify" a9="Registers" a10="DbgOutput" a11="Inspect" a12="PseudoTerminal" a13="Threads" a14="DbgHistory" a15="MemViewer" a16="DbgEvents" a17="MessagesView" a18="UnitDependencies" a19="CodeExplorerView" a20="FPDocEditor" a21="ClipBrdHistory" a22="PkgGraphExplorer" a23="ProjectInspector" a24="EditorFileManager" a25="SearchResults" a26="AnchorEditor" a27="TabOrderEditor" a28="CodeBrowser" a29="IssueBrowser" a30="JumpHistory" a31="ComponentList" a32="MacroListViewer" a33="ObjectInspectorDlg"/>
+      </Desktop>
+      <MainIDE>
+        <CustomPosition Width="1024" Height="690"/>
+        <Visible Value="True"/>
+      </MainIDE>
+      <SourceNotebook>
+        <CustomPosition Left="179" Top="156" Width="651" Height="436"/>
+        <Visible Value="True"/>
+      </SourceNotebook>
+      <Dialogs Count="4">
+        <Dialog1>
+          <Name Value="TLazFindReplaceDialog"/>
+          <Size Width="0" Height="0"/>
+        </Dialog1>
+        <Dialog2>
+          <Name Value="TDesktopForm"/>
+          <Size Width="470" Height="326"/>
+        </Dialog2>
+        <Dialog3>
+          <Name Value="TIDEOptionsDialog"/>
+          <Size Width="800" Height="500"/>
+        </Dialog3>
+        <Dialog4>
+          <Name Value="TToolBarConfig"/>
+          <Size Width="696" Height="457"/>
+        </Dialog4>
+      </Dialogs>
+      <CompletionWindowOptions>
+        <Width Value="320"/>
+      </CompletionWindowOptions>
+      <IDECoolBarOptions Count="2">
+        <ToolBar1 Version="1" Count="10">
+          <Button1 Name="NewUnit"/>
+          <Button2 Name="NewForm"/>
+          <Button3 Name="---------------"/>
+          <Button4 Name="Open"/>
+          <Button5 Name="Save"/>
+          <Button6 Name="SaveAll"/>
+          <Button7 Name="---------------"/>
+          <Button8 Name="Toggle between Unit and Form"/>
+          <Button9 Name="---------------"/>
+          <Button10 Name="Manage desktops"/>
+        </ToolBar1>
+        <ToolBar2 Version="1" Count="5">
+          <Break Value="True"/>
+          <Button1 Name="View Units"/>
+          <Button2 Name="---------------"/>
+          <Button3 Name="Change build mode"/>
+          <Button4 Name="Build project/program"/>
+          <Button5 Name="Compile project/program"/>
+        </ToolBar2>
+      </IDECoolBarOptions>
+      <EditorToolBarOptions Version="1" Count="4">
+        <Button1 Name="Jump to Implementation"/>
+        <Button2 Name="Jump back"/>
+        <Button3 Name="Jump forward"/>
+        <Button4 Name="---------------"/>
+      </EditorToolBarOptions>
+      <ObjectInspectorOptions>
+        <SplitterX>
+          <PropertyPage Value="110"/>
+          <EventPage Value="110"/>
+          <FavoritePage Value="110"/>
+          <RestrictedPage Value="110"/>
+        </SplitterX>
+        <ComponentTree>
+          <Height Value="160"/>
+        </ComponentTree>
+        <InfoBox>
+          <Height Value="50"/>
+        </InfoBox>
+      </ObjectInspectorOptions>
+      <AnchorDocking>
+        <Version Value="1"/>
+        <MainConfig>
+          <Nodes ChildCount="1">
+            <Item1 Name="MainIDE" Type="CustomSite" Monitor="0" ChildCount="1">
+              <Bounds Width="1024" Height="690">
+                <WorkArea>
+                  <Rect Right="1920" Bottom="932"/>
+                </WorkArea>
+              </Bounds>
+              <Item1 Name="AnchorDockSite11" Type="Layout" Monitor="0" ChildCount="7">
+                <Bounds Top="60" Width="1024" Height="630" SplitterPos="58"/>
+                <Anchors Align="Bottom"/>
+                <Item1 Name="SourceNotebook" Type="Control" Monitor="0">
+                  <Bounds Left="177" Width="651" Height="454"/>
+                  <Anchors Left="AnchorDockSplitter4" Right="AnchorDockSplitter3" Bottom="AnchorDockSplitter2"/>
+                  <Header Position="left"/>
+                </Item1>
+                <Item2 Name="AnchorDockSplitter2" Type="SplitterHorizontal" Monitor="0">
+                  <Bounds Left="177" Top="454" Width="651" Height="6"/>
+                  <Anchors Left="AnchorDockSplitter4" Right="AnchorDockSplitter3"/>
+                </Item2>
+                <Item3 Name="AnchorDockSite12" Type="Pages" Monitor="0" ChildCount="5">
+                  <Bounds Left="177" Top="460" Width="651" Height="170"/>
+                  <Anchors Left="AnchorDockSplitter4" Top="AnchorDockSplitter2" Right="AnchorDockSplitter3"/>
+                  <Item1 Name="MessagesView" Type="Control" Monitor="0">
+                    <Bounds Width="623" Height="140"/>
+                    <Anchors Align="Client"/>
+                  </Item1>
+                  <Item2 Name="Watches" Type="Control" Monitor="0">
+                    <Bounds Width="623" Height="140"/>
+                    <Anchors Align="Client"/>
+                  </Item2>
+                  <Item3 Name="SearchResults" Type="Control" Monitor="0">
+                    <Bounds Width="623" Height="140"/>
+                    <Anchors Align="Client"/>
+                  </Item3>
+                  <Item4 Name="Assembler" Type="Control" Monitor="0">
+                    <Bounds Width="623" Height="140"/>
+                    <Anchors Align="Client"/>
+                  </Item4>
+                  <Item5 Name="BreakPoints" Type="Control" Monitor="0">
+                    <Bounds Width="623" Height="140"/>
+                    <Anchors Align="Client"/>
+                  </Item5>
+                </Item3>
+                <Item4 Name="AnchorDockSplitter3" Type="SplitterVertical" Monitor="0">
+                  <Bounds Left="828" Width="9" Height="630"/>
+                </Item4>
+                <Item5 Name="AnchorDockSite14" Type="Pages" Monitor="0" ChildCount="2">
+                  <Bounds Left="837" Width="187" Height="630"/>
+                  <Anchors Left="AnchorDockSplitter3"/>
+                  <Item1 Name="CodeExplorerView" Type="Control" Monitor="0">
+                    <Bounds Width="177" Height="582"/>
+                    <Anchors Align="Client"/>
+                  </Item1>
+                  <Item2 Name="ComponentList" Type="Control" Monitor="0">
+                    <Bounds Width="177" Height="582"/>
+                    <Anchors Align="Client"/>
+                  </Item2>
+                </Item5>
+                <Item6 Name="ObjectInspectorDlg" Type="Control" Monitor="0">
+                  <Bounds Width="173" Height="630"/>
+                  <Anchors Right="AnchorDockSplitter4"/>
+                </Item6>
+                <Item7 Name="AnchorDockSplitter4" Type="SplitterVertical" Monitor="0">
+                  <Bounds Left="173" Width="4" Height="630"/>
+                </Item7>
+              </Item1>
+            </Item1>
+          </Nodes>
+        </MainConfig>
+        <Settings FloatingWindowsOnTop="True"/>
+      </AnchorDocking>
+    </Desktop3>
+  </Desktops>
+</CONFIG>

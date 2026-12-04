@@ -1,0 +1,62 @@
+object Form1: TForm1
+  Left = 342
+  Height = 449
+  Top = 250
+  Width = 850
+  Caption = 'Copy All Libs'
+  ClientHeight = 449
+  ClientWidth = 850
+  object Memo1: TMemo
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = Owner
+    AnchorSideBottom.Control = Owner
+    AnchorSideBottom.Side = asrBottom
+    Left = 10
+    Height = 429
+    Top = 10
+    Width = 500
+    Anchors = [akTop, akLeft, akBottom]
+    BorderSpacing.Around = 10
+    ScrollBars = ssAutoBoth
+    TabOrder = 0
+  end
+  object Button_set_source: TButton
+    AnchorSideLeft.Control = Memo1
+    AnchorSideLeft.Side = asrBottom
+    AnchorSideTop.Control = Owner
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    Left = 540
+    Height = 25
+    Top = 10
+    Width = 300
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Left = 20
+    BorderSpacing.Around = 10
+    Caption = 'Set source directory'
+    TabOrder = 1
+    OnClick = Button_set_sourceClick
+  end
+  object Button_start_copy: TButton
+    AnchorSideLeft.Control = Memo1
+    AnchorSideLeft.Side = asrBottom
+    AnchorSideTop.Control = Button_set_source
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    Left = 540
+    Height = 25
+    Top = 45
+    Width = 300
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Left = 20
+    BorderSpacing.Around = 10
+    Caption = 'Start Copy'
+    TabOrder = 2
+    OnClick = Button_start_copyClick
+  end
+  object SelectDirectoryDialog1: TSelectDirectoryDialog
+    Left = 528
+    Top = 400
+  end
+end

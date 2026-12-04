@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CONFIG>
+  <Compiler Value="/home/bernd/Programme/Stable_11_25/fpc/bin/x86_64-linux/fpc.sh" Date="1762112337"/>
+  <Params Value=" -MObjFPC -Scghi -Cg -O1 -g -gl -l -vewnhibq -Fi/home/bernd/Sprachen/Lazarus/64_bit/Meine_Packages/ESP_8266/ESP8266/SDKConfigKonverter/lib/x86_64-linux -Fu/home/bernd/Sprachen/Lazarus/64_bit/Meine_Packages/ESP_8266/ESP8266/SDKConfigKonverter/ -FU/home/bernd/Sprachen/Lazarus/64_bit/Meine_Packages/ESP_8266/ESP8266/SDKConfigKonverter/lib/x86_64-linux/ -FE/home/bernd/Sprachen/Lazarus/64_bit/Meine_Packages/ESP_8266/ESP8266/SDKConfigKonverter/ -o/home/bernd/Sprachen/Lazarus/64_bit/Meine_Packages/ESP_8266/ESP8266/SDKConfigKonverter/sdkconfig2inc sdkconfig2inc.lpr"/>
+</CONFIG>
