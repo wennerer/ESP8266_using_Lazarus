@@ -19,6 +19,7 @@
         <CreationColor Value="128"/>
       </Rubberband>
     </FormEditor>
+    <Language ID="de"/>
   </EnvironmentOptions>
   <ObjectInspectorOptions ShowHints="False" InfoBoxHeight="50">
     <Version Value="3"/>
