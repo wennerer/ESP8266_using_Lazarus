@@ -1,0 +1,19 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8"
+
+#: esp8266main.mnuerasechip
+msgid "Chip löschen"
+msgstr ""
+
+#: esp8266main.mnuesp8266
+msgid "ESP8266"
+msgstr ""
+
+#: esp8266main.mnureadchip
+msgid "Chip-ID lesen"
+msgstr ""
+
+#: esp8266main.mnushowuartmonitor
+msgid "UART-Monitor"
+msgstr ""
+

@@ -1,0 +1,6 @@
+{"version":1,"strings":[
+{"hash":176403926,"name":"esp8266main.mnuesp8266","sourcebytes":[69,83,80,56,50,54,54],"value":"ESP8266"},
+{"hash":131300930,"name":"esp8266main.mnushowuartmonitor","sourcebytes":[85,65,82,84,45,77,111,110,105,116,111,114],"value":"UART-Monitor"},
+{"hash":262338606,"name":"esp8266main.mnureadchip","sourcebytes":[67,104,105,112,45,73,68,32,108,101,115,101,110],"value":"Chip-ID lesen"},
+{"hash":120174974,"name":"esp8266main.mnuerasechip","sourcebytes":[67,104,105,112,32,108,195,182,115,99,104,101,110],"value":"Chip l\u00C3\u00B6schen"}
+]}

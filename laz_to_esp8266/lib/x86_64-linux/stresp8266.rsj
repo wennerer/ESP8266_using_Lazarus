@@ -1,0 +1,7 @@
+{"version":1,"strings":[
+{"hash":176403926,"name":"stresp8266.mnuesp8266","sourcebytes":[69,83,80,56,50,54,54],"value":"ESP8266"},
+{"hash":131300930,"name":"stresp8266.mnushowuartmonitor","sourcebytes":[85,65,82,84,45,77,111,110,105,116,111,114],"value":"UART-Monitor"},
+{"hash":209414036,"name":"stresp8266.mnureadchip","sourcebytes":[82,101,97,100,32,67,104,105,112,45,73,68],"value":"Read Chip-ID"},
+{"hash":158357376,"name":"stresp8266.mnuerasechip","sourcebytes":[69,114,97,115,101,32,67,104,105,112],"value":"Erase Chip"},
+{"hash":207593888,"name":"stresp8266.wentwrong1","sourcebytes":[83,111,109,101,116,104,105,110,103,32,119,101,110,116,32,119,114,111,110,103,33,32,73,116,32,119,105,108,108,32,117,115,101,32,116,104,101,32,112,111,114,116,32,115,101,116,32,105,110,32,116,104,101,32,85,65,82,84,32,109,111,110,105,116,111,114,46,32,84,104,101,32,115,101,108,101,99,116,101,100,32,112,111,114,116,32,105,115,58,32],"value":"Something went wrong! It will use the port set in the UART monitor. The selected port is: "}
+]}

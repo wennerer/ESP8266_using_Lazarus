@@ -1,0 +1,23 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8"
+
+#: stresp8266.mnuerasechip
+msgid "Erase Chip"
+msgstr ""
+
+#: stresp8266.mnuesp8266
+msgid "ESP8266"
+msgstr ""
+
+#: stresp8266.mnureadchip
+msgid "Read Chip-ID"
+msgstr ""
+
+#: stresp8266.mnushowuartmonitor
+msgid "UART-Monitor"
+msgstr ""
+
+#: stresp8266.wentwrong1
+msgid "Something went wrong! It will use the port set in the UART monitor. The selected port is: "
+msgstr ""
+
