@@ -271,44 +271,6 @@ object MonitorFrame: TMonitorFrame
     TabOrder = 12
     Text = '1'
   end
-  object CheckGroup_FlowControl: TCheckGroup
-    AnchorSideLeft.Control = Shape1
-    AnchorSideLeft.Side = asrBottom
-    AnchorSideTop.Control = ComboBox_Stopbits
-    AnchorSideTop.Side = asrBottom
-    Left = 590
-    Height = 105
-    Top = 261
-    Width = 185
-    AutoFill = True
-    BorderSpacing.Left = 15
-    BorderSpacing.Top = 15
-    Caption = 'FlowControl :'
-    ChildSizing.LeftRightSpacing = 6
-    ChildSizing.TopBottomSpacing = 6
-    ChildSizing.EnlargeHorizontal = crsHomogenousChildResize
-    ChildSizing.EnlargeVertical = crsHomogenousChildResize
-    ChildSizing.ShrinkHorizontal = crsScaleChilds
-    ChildSizing.ShrinkVertical = crsScaleChilds
-    ChildSizing.Layout = cclLeftToRightThenTopToBottom
-    ChildSizing.ControlsPerLine = 1
-    ClientHeight = 88
-    ClientWidth = 183
-    Color = clForm
-    Font.Height = -13
-    Font.Name = 'Sans'
-    Items.Strings = (
-      'Hardware'
-      'Software'
-    )
-    ParentBackground = False
-    ParentFont = False
-    ParentColor = False
-    TabOrder = 13
-    Data = {
-      020000000202
-    }
-  end
   object Edit1: TEdit
     AnchorSideLeft.Control = Memo1
     AnchorSideLeft.Side = asrBottom
@@ -320,7 +282,7 @@ object MonitorFrame: TMonitorFrame
     Width = 110
     BorderSpacing.Left = 25
     BorderSpacing.Top = 10
-    TabOrder = 14
+    TabOrder = 13
   end
   object Button_SendString: TButton
     AnchorSideLeft.Control = Edit1
@@ -334,7 +296,7 @@ object MonitorFrame: TMonitorFrame
     BorderSpacing.Left = 10
     BorderSpacing.Top = 10
     Caption = 'Send String'
-    TabOrder = 15
+    TabOrder = 14
     OnClick = Button_SendStringClick
   end
   object CheckBox_TimeStamp: TCheckBox
@@ -349,7 +311,7 @@ object MonitorFrame: TMonitorFrame
     BorderSpacing.Left = 25
     BorderSpacing.Top = 15
     Caption = 'TimeStamp on/off'
-    TabOrder = 16
+    TabOrder = 15
   end
   object StaticText6: TStaticText
     AnchorSideLeft.Control = Shape1
@@ -365,7 +327,7 @@ object MonitorFrame: TMonitorFrame
     Caption = 'Port : '
     Color = clForm
     ParentColor = False
-    TabOrder = 17
+    TabOrder = 16
   end
   object ComboBox_Port: TComboBox
     AnchorSideLeft.Control = Shape1
@@ -379,7 +341,7 @@ object MonitorFrame: TMonitorFrame
     BorderSpacing.Left = 120
     BorderSpacing.Top = 11
     ItemHeight = 0
-    TabOrder = 18
+    TabOrder = 17
     Text = '/dev/ttyUSB0'
   end
   object SpeedButton_refreshport: TSpeedButton

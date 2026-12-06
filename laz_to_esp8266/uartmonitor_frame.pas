@@ -9,7 +9,7 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, StdCtrls, ExtCtrls, Buttons,
-  Serial;
+  Serial, Dialogs;
 
 type
 
@@ -21,7 +21,6 @@ type
     Button_Stop: TButton;
     Button_Read: TButton;
     CheckBox_TimeStamp: TCheckBox;
-    CheckGroup_FlowControl: TCheckGroup;
     ComboBox_Port: TComboBox;
     ComboBox_Baudrate: TComboBox;
     ComboBox_DataBits: TComboBox;
@@ -43,7 +42,8 @@ type
     procedure Button_ReadClick(Sender: TObject);
     procedure Button_StopClick(Sender: TObject);
     procedure SpeedButton_refreshportClick(Sender: TObject);
-
+  protected
+    procedure Loaded; override;
   private
     terminate : Boolean;
     ser       : TSerialHandle;
@@ -53,9 +53,6 @@ type
     bits      : Integer;
     parity    : TParityType;
     stop      : Integer;
-    softflow  : Boolean;
-    hardflow  : Boolean;
-
     StartTime : QWord;
     TimeStamp : Boolean;
     Port      : string;
@@ -96,8 +93,6 @@ begin
 
   stop := StrToInt(ComboBox_Stopbits.Text);
 
-  softflow := CheckGroup_FlowControl.Checked[1];
-  hardflow := CheckGroup_FlowControl.Checked[0];
 
   TimeStamp := CheckBox_TimeStamp.Checked;
 end;
@@ -111,7 +106,7 @@ var
   Ch          : Byte;
   ReadCount   : Integer;
   Value       : string;
-  aTime       : QWord;
+  //aTime       : QWord;
   Flags       : TSerialFlags;
 
 begin
@@ -147,10 +142,13 @@ begin
   try
     Flags := [];
 
-    if hardflow then
-      Include(Flags, RtsCtsFlowControl);
-
     SerSetParams(ser, baud, bits, parity, stop, Flags);
+
+    if baud = 74880 then
+     begin
+      if not SerSetCustomBaudrate(ser, baud) then
+       ShowMessage('Die Baudrate 74880 konnte nicht eingestellt werden!');
+     end;
 
     SerFlushInput(ser);
 
@@ -283,6 +281,20 @@ begin
   RefreshPorts;
 end;
 
+procedure TMonitorFrame.Loaded;
+begin
+  inherited Loaded;
+  RefreshPorts;
+  if ComboBox_Port.Items.IndexOf('/dev/ttyUSB0') < 0 then
+    ComboBox_Port.Items.Insert(0, '/dev/ttyUSB0');
+
+  ComboBox_Port.ItemIndex :=
+    ComboBox_Port.Items.IndexOf('/dev/ttyUSB0');
+
+  Port := ComboBox_Port.Text;
+end;
+
+
 procedure TMonitorFrame.RefreshPorts;
 var
   SearchRec: TSearchRec;
@@ -363,8 +375,6 @@ begin
 
   terminate := False;
   SerialOpen := False;
-
-  RefreshPorts;
 end;
 
 { ---------------------------------------------------------- }
