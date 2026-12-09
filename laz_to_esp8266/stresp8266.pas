@@ -12,7 +12,21 @@ resourcestring
   mnuShowUartMonitor = 'UART-Monitor';
   mnuReadChip        = 'Read Chip-ID';
   mnuEraseChip       = 'Erase Chip';
+  mnuSDKConf         = 'Create SDK Config';
+  mnuBuild           = 'Build Libraries, Bootloader...';
   wentwrong1         = 'Something went wrong! It will use the port set in the UART monitor. The selected port is: ';
+  del                = 'ESP8266 is being deleted...';
+  notfound           = 'Lazarus configuration path not found!';
+  delError           = 'ERROR during deletion! Exit code: ';
+  delsuccess         = 'ESP8266 successfully deleted';
+  ErrorFound         = 'The project directory could not be found';
+  menuconf           = 'The menuconfig directory could not be created!';
+  sdkconf1           = 'SDKConfig generates';
+  sdkconf2           = 'Error creating SDKConfig.inc';
+  espcon             = 'Directory “espconfig” not found!';
+  idf                = 'IDF_PATH not found!';
+  sdkconf3           = 'sdkconfig not found: ';
+  nopro              = 'No active project or main file!';
 
 implementation
 

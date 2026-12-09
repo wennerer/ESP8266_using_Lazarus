@@ -1,6 +1,38 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8"
 
+#: stresp8266.del
+msgid "ESP8266 is being deleted..."
+msgstr ""
+
+#: stresp8266.delerror
+msgid "ERROR during deletion! Exit code: "
+msgstr ""
+
+#: stresp8266.delsuccess
+msgid "ESP8266 successfully deleted"
+msgstr ""
+
+#: stresp8266.errorfound
+msgid "The project directory could not be found"
+msgstr ""
+
+#: stresp8266.espcon
+msgid "Directory “espconfig” not found!"
+msgstr ""
+
+#: stresp8266.idf
+msgid "IDF_PATH not found!"
+msgstr ""
+
+#: stresp8266.menuconf
+msgid "The menuconfig directory could not be created!"
+msgstr ""
+
+#: stresp8266.mnubuild
+msgid "Build Libraries, Bootloader..."
+msgstr ""
+
 #: stresp8266.mnuerasechip
 msgid "Erase Chip"
 msgstr ""
@@ -13,8 +45,32 @@ msgstr ""
 msgid "Read Chip-ID"
 msgstr ""
 
+#: stresp8266.mnusdkconf
+msgid "Create SDK Config"
+msgstr ""
+
 #: stresp8266.mnushowuartmonitor
 msgid "UART-Monitor"
+msgstr ""
+
+#: stresp8266.nopro
+msgid "No active project or main file!"
+msgstr ""
+
+#: stresp8266.notfound
+msgid "Lazarus configuration path not found!"
+msgstr ""
+
+#: stresp8266.sdkconf1
+msgid "SDKConfig generates"
+msgstr ""
+
+#: stresp8266.sdkconf2
+msgid "Error creating SDKConfig.inc"
+msgstr ""
+
+#: stresp8266.sdkconf3
+msgid "sdkconfig not found: "
 msgstr ""
 
 #: stresp8266.wentwrong1

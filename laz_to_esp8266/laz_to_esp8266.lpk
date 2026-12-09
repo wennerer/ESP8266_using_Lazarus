@@ -32,7 +32,6 @@ A simple serial monitor for receiving data from an ESP8266."/>
     <i18n>
       <EnableI18N Value="True"/>
       <OutDir Value="languages"/>
-      <EnableI18NForLFM Value="True"/>
     </i18n>
     <RequiredPkgs>
       <Item>

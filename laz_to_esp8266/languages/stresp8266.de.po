@@ -1,0 +1,88 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: de_DE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 3.4.2\n"
+
+#: stresp8266.del
+msgid "ESP8266 is being deleted..."
+msgstr "ESP8266 wird gelöscht..."
+
+#: stresp8266.delerror
+msgid "ERROR during deletion! Exit code: "
+msgstr "FEHLER beim Löschen! Exit-Code: "
+
+#: stresp8266.delsuccess
+msgid "ESP8266 successfully deleted"
+msgstr "ESP8266 erfolgreich gelöscht"
+
+#: stresp8266.errorfound
+msgid "The project directory could not be found"
+msgstr "Das Projektverzeichnis kann nicht gefunden werden"
+
+#: stresp8266.espcon
+msgid "Directory “espconfig” not found!"
+msgstr "Verzeichnis \"espconfig\" nicht gefunden!"
+
+#: stresp8266.idf
+msgid "IDF_PATH not found!"
+msgstr "IDF_PATH nicht gefunden!"
+
+#: stresp8266.menuconf
+msgid "The menuconfig directory could not be created!"
+msgstr "Das menuconfig Verzeichnis konnte nicht erstellt werden!"
+
+#: stresp8266.mnubuild
+msgid "Build Libraries, Bootloader..."
+msgstr "Erstelle Libraries, Bootloader..."
+
+#: stresp8266.mnuerasechip
+msgid "Erase Chip"
+msgstr "Chip löschen"
+
+#: stresp8266.mnuesp8266
+msgid "ESP8266"
+msgstr "ESP8266"
+
+#: stresp8266.mnureadchip
+msgid "Read Chip-ID"
+msgstr "Lese Chip-ID"
+
+#: stresp8266.mnusdkconf
+msgid "Create SDK Config"
+msgstr "Erzeuge SDK Config"
+
+#: stresp8266.mnushowuartmonitor
+msgid "UART-Monitor"
+msgstr "UART-Monitor"
+
+#: stresp8266.nopro
+msgid "No active project or main file!"
+msgstr "Kein aktives Projekt oder Hauptdatei gefunden!"
+
+#: stresp8266.notfound
+msgid "Lazarus configuration path not found!"
+msgstr "Lazarus-Konfigurationspfad nicht gefunden!"
+
+#: stresp8266.sdkconf1
+msgid "SDKConfig generates"
+msgstr "SDKConfig erzeugt"
+
+#: stresp8266.sdkconf2
+msgid "Error creating SDKConfig.inc"
+msgstr "Fehler beim Erzeugen der SDKConfig.inc"
+
+#: stresp8266.sdkconf3
+msgid "sdkconfig not found: "
+msgstr "sdkconfig nicht gefunden:"
+
+#: stresp8266.wentwrong1
+msgid "Something went wrong! It will use the port set in the UART monitor. The selected port is: "
+msgstr "Es ist ein Fehler aufgetreten! Es wird der im UART-Monitor eingestellte Port verwendet. Der ausgewählte Port lautet: "
