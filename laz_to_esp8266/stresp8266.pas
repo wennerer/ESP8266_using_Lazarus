@@ -12,7 +12,7 @@ resourcestring
   mnuShowUartMonitor = 'UART-Monitor';
   mnuReadChip        = 'Read Chip-ID';
   mnuEraseChip       = 'Erase Chip';
-  mnuSDKConf         = 'Create SDK Config';
+  mnuSDKConf         = 'Create SDKConfig using menuconfig';
   mnuBuild           = 'Build Libraries, Bootloader...';
   wentwrong1         = 'Something went wrong! It will use the port set in the UART monitor. The selected port is: ';
   del                = 'ESP8266 is being deleted...';
@@ -27,6 +27,10 @@ resourcestring
   idf                = 'IDF_PATH not found!';
   sdkconf3           = 'sdkconfig not found: ';
   nopro              = 'No active project or main file!';
+  nosave             = 'Project not saved yet! Please save it first.';
+  buildexit          = 'First, create SDKConfig using menuconfig';
+  buildsuc           = 'Build successful!';
+  buildfaild         = 'Build failed! Exit code:';
 
 implementation
 

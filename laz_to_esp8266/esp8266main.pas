@@ -25,8 +25,8 @@ interface
 uses
   Classes, SysUtils, IDEWindowIntf, MenuIntf, IDECommands, Forms, LCLType,
   Dialogs, Graphics, uartmonitor_frame, Process, IDEMsgIntf, IDEExternToolIntf,
-  LazIDEIntf, StrESP8266, MacroIntf;
-
+  LazIDEIntf, StrESP8266, MacroIntf, ProjectIntf, SrcEditorIntf,
+  FileUtil;
 
 type
   TEraseFlashThread = class(TThread)
@@ -64,7 +64,7 @@ var UartMonitorForm    : TMyUartMonitorForm = nil;
     Cmd                : TIDEMenuCommand  = nil;
     CmdMessageComposer : TIDECommand;
     itmESP8266         : TIDEMenuSection;
-
+    DefaultTerminal    : string;
 
 implementation
 
@@ -103,6 +103,89 @@ procedure OnCmdUartMonitorClick(Sender: TObject);
 begin
  IDEWindowCreators.ShowForm(UartMonitorForm.Name,true);
 end;
+
+//xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+function OpenSystemTerminal : string;
+const
+  // Liste der gängigsten Terminal-Befehle
+  Terminals: array[0..5] of string = (
+    'x-terminal-emulator',
+    'gnome-terminal',
+    'konsole',
+    'xfce4-terminal',
+    'mate-terminal',
+    'xterm'
+  );
+var
+  i: Integer;
+begin
+  Result := '';
+
+  // Das erste verfügbare Terminal im System-PATH suchen
+  for i := Low(Terminals) to High(Terminals) do
+  begin
+    Result := FindDefaultExecutablePath(Terminals[i]);
+    if Result <> '' then
+      Break;
+  end;
+
+  // Falls gar kein Terminal gefunden wurde
+  if Result = '' then
+  begin
+    showmessage('No Terminal found!');
+    Exit;
+  end;
+end;
+
+
+//XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+
+
+function ProjectHasUnsavedChanges: Boolean;
+var
+  P: TLazProject;
+  PF: TLazProjectFile;
+  Editor: TSourceEditorInterface;
+  i: Integer;
+  Ext: String;
+begin
+  Result := False;
+
+  P := LazarusIDE.ActiveProject;
+  if P = nil then
+    Exit;
+
+  // Noch nicht gespeicherte Projektvorlage
+  if P.IsVirtual then
+    Exit(True);
+
+  // Projektdatei (.lpi)
+  if P.Modified then
+    Exit(True);
+
+  // Projektdateien und geöffnete Units prüfen
+  for i := 0 to P.FileCount - 1 do
+  begin
+    PF := P.Files[i];
+
+    if PF = nil then
+      Continue;
+
+    Ext := LowerCase(ExtractFileExt(PF.Filename));
+
+    if (Ext <> '.lpr') and (Ext <> '.pas') then
+      Continue;
+
+    // Editor-Änderungsstatus prüfen
+    Editor := SourceEditorManagerIntf.SourceEditorIntfWithFilename(
+      PF.Filename);
+
+    if (Editor <> nil) and Editor.Modified then
+      Exit(True);
+  end;
+end;
+
 
 //XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 //Chip auslesen
@@ -261,6 +344,9 @@ begin
   TEraseFlashThread.Create(Path, Port).Start;
 end;
 
+//XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+//SDKConfig mittel menuconfig erzeugen
+
 function GetProjectPath: string;
 begin
   Result := '$(ProjPath)';
@@ -281,7 +367,7 @@ begin
 end;
 
 //Startet Menuconfig
-procedure MenuConfig;
+{procedure MenuConfig;
 var
   P: TProcess;
   ProjectPath: String;
@@ -306,9 +392,12 @@ begin
     Exit;
   end;
 
+  DefaultTerminal := OpenSystemTerminal;
+  if DefaultTerminal = '' then exit;
+
   P := TProcess.Create(nil);
 try
-  P.Executable := 'x-terminal-emulator';
+  P.Executable := DefaultTerminal;
 
   P.CurrentDirectory :=
     IncludeTrailingPathDelimiter(ProjectPath) + 'espconfig';
@@ -343,6 +432,108 @@ try
 finally
   P.Free;
 end;
+end; }
+
+// Startet Menuconfig
+procedure MenuConfig;
+var
+  P: TProcess;
+  ProjectPath: String;
+  IDFPath: String;
+  TerminalName: String;
+  RC: Integer;
+  BuildScript: String;
+begin
+  // Projektverzeichnis ermitteln
+  ProjectPath := GetProjectPath;
+
+  // ESP-IDF-Verzeichnis aus Umgebungsvariable
+  IDFPath := GetEnvironmentVariable('IDF_PATH');
+
+  // Prüfen
+  if not DirectoryExists(
+    IncludeTrailingPathDelimiter(ProjectPath) + 'espconfig') then
+  begin
+    ShowMessage(espcon);
+    Exit;
+  end;
+
+  if not DirectoryExists(IDFPath) then
+  begin
+    ShowMessage(idf);
+    Exit;
+  end;
+
+  // Terminal ermitteln
+  DefaultTerminal := OpenSystemTerminal;
+  if DefaultTerminal = '' then Exit;
+
+  TerminalName := LowerCase(ExtractFileName(DefaultTerminal));
+
+  // Bash-Skript
+  BuildScript :=
+    'LAZ_DIR="${IDF_PATH%/ESP8266_RTOS_SDK}"; ' +
+
+    'CROSS_GCC=$(find "$LAZ_DIR/cross" ' +
+    '-name "xtensa-lx106-elf-gcc" -type f -print -quit); ' +
+
+    'if [ -z "$CROSS_GCC" ]; then ' +
+    'echo "FEHLER: Xtensa-Compiler nicht gefunden!"; ' +
+    'exit 1; fi; ' +
+
+    'CROSS_BIN="$(dirname "$CROSS_GCC")"; ' +
+    'export PATH="$CROSS_BIN:$PATH"; ' +
+
+    'echo "Xtensa-Compiler: $(command -v xtensa-lx106-elf-gcc)"; ' +
+    'echo "Python: $(command -v python)"; ' +
+
+    'python "$IDF_PATH/tools/idf.py" menuconfig; ' +
+
+    'RC=$?; echo; ' +
+    'echo "Beendet mit Exit-Code: $RC"; ' +
+    'exit "$RC"; ';
+
+  P := TProcess.Create(nil);
+  try
+    P.Executable := DefaultTerminal;
+
+    P.CurrentDirectory :=
+      IncludeTrailingPathDelimiter(ProjectPath) + 'espconfig';
+
+    // Terminalabhängige Parameter
+    if Pos('gnome-terminal', TerminalName) > 0 then
+    begin
+      P.Parameters.Add('--wait');
+      P.Parameters.Add('--');
+    end
+    else if Pos('konsole', TerminalName) > 0 then
+    begin
+      P.Parameters.Add('--separate');
+      P.Parameters.Add('-e');
+    end
+    else
+    begin
+      P.Parameters.Add('-e');
+    end;
+
+    P.Parameters.Add('bash');
+    P.Parameters.Add('-c');
+    P.Parameters.Add(BuildScript);
+
+    P.Options := [poWaitOnExit];
+    P.Execute;
+
+    RC := P.ExitStatus;
+
+  finally
+    P.Free;
+  end;
+
+  // Exit-Code auswerten
+  if RC <> 0 then
+    IDEMessagesWindow.AddCustomMessage(
+      mluError, buildfaild + IntToStr(RC));
+
 end;
 
 procedure ConvertSDKConfig(const InFileName, OutFileName: string);
@@ -482,6 +673,12 @@ begin
  IDEMessagesWindow.Clear;
  IDEWindowCreators.ShowForm(IDEMessagesWindow, True);
 
+ if ProjectHasUnsavedChanges then
+  begin
+   ShowMessage(nosave);
+   exit;
+  end;
+
  ProjectPath:=GetProjectPath;
  if not ForceDirectories(ProjectPath+'espconfig'+PathDelim+'main') then
   ShowMessage(menuconf);
@@ -531,11 +728,178 @@ begin
   IDEMessagesWindow.AddCustomMessage(mluImportant,sdkconf2);
 end;
 
-
-procedure OnCmdBuildClick(Sender: TObject);
+//xxxxxxxxxxxxxxxxxxxxxxxXXXXxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+// Libraries kopieren
+procedure ScanAndCopy(const SourceDir, TargetDir: string);
+var
+  SR: TSearchRec;
+  SrcFile, DstFile: string;
 begin
-showmessage('Build');
+  if FindFirst(IncludeTrailingPathDelimiter(SourceDir) + '*',
+    faAnyFile, SR) = 0 then
+  begin
+    repeat
+      if (SR.Name = '.') or (SR.Name = '..') then
+        Continue;
+
+      SrcFile := IncludeTrailingPathDelimiter(SourceDir) + SR.Name;
+
+      if (SR.Attr and faDirectory) <> 0 then
+      begin
+        ScanAndCopy(SrcFile, TargetDir);
+      end
+      else
+      begin
+        if LowerCase(ExtractFileExt(SR.Name)) = '.a' then
+        begin
+          DstFile := IncludeTrailingPathDelimiter(TargetDir) + SR.Name;
+
+          if not CopyFile(SrcFile, DstFile, [cffOverwriteFile]) then
+            raise Exception.Create('Fehler beim Kopieren: ' + SrcFile);
+        end;
+      end;
+
+    until FindNext(SR) <> 0;
+
+    FindClose(SR);
+  end;
 end;
+
+
+// Libraries, Bootloader erzeugen
+procedure OnCmdBuildClick(Sender: TObject);
+var
+  P              : TProcess;
+  ProjectPath    : String;
+  IDFPath        : String;
+  TerminalName   : String;
+  BuildScript    : String;
+  ExitCode       : Integer;
+  TargetDir      : string;
+begin
+  // Nachrichtenfenster aktivieren und nach vorne holen
+  IDEMessagesWindow.Clear;
+  IDEWindowCreators.ShowForm(IDEMessagesWindow, True);
+
+  // Projektverzeichnis ermitteln
+  ProjectPath := GetProjectPath;
+
+  // ESP-IDF-Verzeichnis aus Umgebungsvariable
+  IDFPath := GetEnvironmentVariable('IDF_PATH');
+
+  // Prüfen ob espconfig erzeugt wurde
+  if not DirectoryExists(IncludeTrailingPathDelimiter(ProjectPath) + 'espconfig') then
+  begin
+    ShowMessage(buildexit);
+    Exit;
+  end;
+
+  if not DirectoryExists(IDFPath) then
+  begin
+    ShowMessage(idf);
+    Exit;
+  end;
+
+  // Terminal ermitteln
+  TerminalName := LowerCase(ExtractFileName(DefaultTerminal));
+
+  // Bash-Skript
+  BuildScript :=
+    'LAZ_DIR="${IDF_PATH%/ESP8266_RTOS_SDK}"; ' +
+
+    'CROSS_GCC=$(find "$LAZ_DIR/cross" ' +
+    '-name "xtensa-lx106-elf-gcc" -type f -print -quit); ' +
+
+    'if [ -z "$CROSS_GCC" ]; then ' +
+    'echo "FEHLER: Xtensa-Compiler nicht gefunden!"; ' +
+    'exit 1; fi; ' +
+
+    'CROSS_BIN="$(dirname "$CROSS_GCC")"; ' +
+    'export PATH="$CROSS_BIN:$PATH"; ' +
+
+    'echo "Xtensa-Compiler: $(command -v xtensa-lx106-elf-gcc)"; ' +
+    'echo "Python: $(command -v python)"; ' +
+
+    'python "$IDF_PATH/tools/idf.py" build; ' +
+
+    'RC=$?; echo; ' +
+
+
+     'echo; ' +
+     'echo "Beendet mit Exit-Code: $RC"; ' +
+  //   'read -r -p "Enter zum Schliessen..."; ' +
+     'exit "$RC"';
+
+  P := TProcess.Create(nil);
+  try
+    P.Executable := DefaultTerminal;
+
+    P.CurrentDirectory :=
+      IncludeTrailingPathDelimiter(ProjectPath) + 'espconfig';
+
+    // Unterschiedliche Terminals
+    if (Pos('gnome-terminal', TerminalName) > 0) then
+     begin
+      P.Parameters.Add('--wait');
+      P.Parameters.Add('--');
+     end
+    else if (Pos('konsole', TerminalName) > 0) then
+     begin
+      P.Parameters.Add('--separate');
+      P.Parameters.Add('-e');
+     end
+    else
+     begin
+      P.Parameters.Add('-e');
+     end;
+
+   P.Parameters.Add('bash');
+   P.Parameters.Add('-c');
+   P.Parameters.Add(BuildScript);
+
+   P.Options := [poWaitOnExit];
+   P.Execute;
+
+   // Exit-Code sichern, solange P noch existiert
+   ExitCode := P.ExitStatus;
+
+  finally
+    P.Free;
+  end;
+
+  // Ergebnis im Lazarus-Nachrichtenfenster anzeigen
+  if ExitCode = 0 then
+    IDEMessagesWindow.AddCustomMessage(mluImportant, buildsuc)
+  else
+   begin
+    IDEMessagesWindow.AddCustomMessage(
+      mluError, buildfaild + IntToStr(ExitCode));
+    exit;
+   end;
+
+  //Alle Libraries nach /Libraries kopieren
+  TargetDir := IncludeTrailingPathDelimiter(ProjectPath) + 'libraries';
+
+if not ForceDirectories(TargetDir) then
+begin
+  ShowMessage('Libraries-Verzeichnis konnte nicht erstellt werden!');
+  Exit;
+end;
+
+try
+  ScanAndCopy(
+    IncludeTrailingPathDelimiter(ProjectPath) + 'espconfig',
+    TargetDir
+  );
+except
+  on E: Exception do
+  begin
+    ShowMessage(E.Message);
+    Exit;
+  end;
+end;
+end;
+
 
 
 //XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
@@ -559,10 +923,10 @@ begin
   RegisterIDEMenuCommand(itmESP8266,mnuEraseChip,mnuEraseChip, nil,@OnCmdEraseClick, nil,'Erase_16');
 
   //SDK Config erzeugen
-  RegisterIDEMenuCommand(itmESP8266,mnuSDKConf,mnuSDKConf, nil,@OnCmdSDKClick, nil,'Erase_16');
+  RegisterIDEMenuCommand(itmESP8266,mnuSDKConf,mnuSDKConf, nil,@OnCmdSDKClick, nil,'SDK_16');
 
   //Libraries erzeugen
-  RegisterIDEMenuCommand(itmESP8266,mnuBuild,mnuBuild, nil,@OnCmdBuildClick, nil,'Erase_16');
+  RegisterIDEMenuCommand(itmESP8266,mnuBuild,mnuBuild, nil,@OnCmdBuildClick, nil,'build_16');
 
   //UartMonitor-Erzeugt den Menüeintrag mit Shortcut:
   Key := IDEShortCut(VK_M,[ssShift,ssAlt],VK_UNKNOWN,[]);

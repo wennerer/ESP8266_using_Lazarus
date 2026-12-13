@@ -1,6 +1,18 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8"
 
+#: stresp8266.buildexit
+msgid "First, create SDKConfig using menuconfig"
+msgstr ""
+
+#: stresp8266.buildfaild
+msgid "Build failed! Exit code:"
+msgstr ""
+
+#: stresp8266.buildsuc
+msgid "Build successful!"
+msgstr ""
+
 #: stresp8266.del
 msgid "ESP8266 is being deleted..."
 msgstr ""
@@ -46,7 +58,7 @@ msgid "Read Chip-ID"
 msgstr ""
 
 #: stresp8266.mnusdkconf
-msgid "Create SDK Config"
+msgid "Create SDKConfig using menuconfig"
 msgstr ""
 
 #: stresp8266.mnushowuartmonitor
@@ -55,6 +67,10 @@ msgstr ""
 
 #: stresp8266.nopro
 msgid "No active project or main file!"
+msgstr ""
+
+#: stresp8266.nosave
+msgid "Project not saved yet! Please save it first."
 msgstr ""
 
 #: stresp8266.notfound

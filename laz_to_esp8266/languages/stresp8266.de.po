@@ -11,6 +11,18 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Poedit 3.4.2\n"
 
+#: stresp8266.buildexit
+msgid "First, create SDKConfig using menuconfig"
+msgstr "Erzeuge zunächst SDKConfig mittels menuconfig"
+
+#: stresp8266.buildfaild
+msgid "Build failed! Exit code:"
+msgstr ""
+
+#: stresp8266.buildsuc
+msgid "Build successful!"
+msgstr ""
+
 #: stresp8266.del
 msgid "ESP8266 is being deleted..."
 msgstr "ESP8266 wird gelöscht..."
@@ -56,8 +68,8 @@ msgid "Read Chip-ID"
 msgstr "Lese Chip-ID"
 
 #: stresp8266.mnusdkconf
-msgid "Create SDK Config"
-msgstr "Erzeuge SDK Config"
+msgid "Create SDKConfig using menuconfig"
+msgstr "Erzeuge SDK Config mittels menuconfig"
 
 #: stresp8266.mnushowuartmonitor
 msgid "UART-Monitor"
@@ -66,6 +78,10 @@ msgstr "UART-Monitor"
 #: stresp8266.nopro
 msgid "No active project or main file!"
 msgstr "Kein aktives Projekt oder Hauptdatei gefunden!"
+
+#: stresp8266.nosave
+msgid "Project not saved yet! Please save it first."
+msgstr "Projekt noch nicht gespeichert! Bitte zuerst speichern."
 
 #: stresp8266.notfound
 msgid "Lazarus configuration path not found!"
@@ -81,8 +97,9 @@ msgstr "Fehler beim Erzeugen der SDKConfig.inc"
 
 #: stresp8266.sdkconf3
 msgid "sdkconfig not found: "
-msgstr "sdkconfig nicht gefunden:"
+msgstr "sdkconfig nicht gefunden: "
 
 #: stresp8266.wentwrong1
 msgid "Something went wrong! It will use the port set in the UART monitor. The selected port is: "
 msgstr "Es ist ein Fehler aufgetreten! Es wird der im UART-Monitor eingestellte Port verwendet. Der ausgewählte Port lautet: "
+
