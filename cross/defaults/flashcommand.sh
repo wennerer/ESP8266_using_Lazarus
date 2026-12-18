@@ -6,7 +6,7 @@
 # ============================================================
 source "$HOME/.bashrc"
 echo "ESP8266-Verzeichnis: $LAZ_DIR"
-//LAZ_DIR="$HOME/Programme/ESP8266_using_Lazarus"
+#LAZ_DIR="$HOME/Programme/ESP8266_using_Lazarus"
 
 SDK_DIR="$LAZ_DIR/ESP8266_RTOS_SDK"
 DEFAULTS_DIR="$LAZ_DIR/cross/defaults"
