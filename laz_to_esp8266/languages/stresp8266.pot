@@ -13,6 +13,10 @@ msgstr ""
 msgid "Build successful!"
 msgstr ""
 
+#: stresp8266.comperr
+msgid "Compilation failed!"
+msgstr ""
+
 #: stresp8266.del
 msgid "ESP8266 is being deleted..."
 msgstr ""
@@ -25,6 +29,10 @@ msgstr ""
 msgid "ESP8266 successfully deleted"
 msgstr ""
 
+#: stresp8266.dumperr
+msgid "ppudump error at: "
+msgstr ""
+
 #: stresp8266.errorfound
 msgid "The project directory could not be found"
 msgstr ""
@@ -35,6 +43,10 @@ msgstr ""
 
 #: stresp8266.idf
 msgid "IDF_PATH not found!"
+msgstr ""
+
+#: stresp8266.lazbuild
+msgid "lazbuild not found: "
 msgstr ""
 
 #: stresp8266.menuconf
@@ -65,12 +77,24 @@ msgstr ""
 msgid "UART-Monitor"
 msgstr ""
 
+#: stresp8266.nolazpro
+msgid "No Lazarus project file found!"
+msgstr ""
+
+#: stresp8266.noppu
+msgid "PPU not found: "
+msgstr ""
+
 #: stresp8266.nopro
 msgid "No active project or main file!"
 msgstr ""
 
 #: stresp8266.nosave
 msgid "Project not saved yet! Please save it first."
+msgstr ""
+
+#: stresp8266.noterm
+msgid "No Terminal found!"
 msgstr ""
 
 #: stresp8266.notfound
@@ -87,6 +111,10 @@ msgstr ""
 
 #: stresp8266.sdkconf3
 msgid "sdkconfig not found: "
+msgstr ""
+
+#: stresp8266.unterm
+msgid "Unsupported terminal: "
 msgstr ""
 
 #: stresp8266.wentwrong1

@@ -21,5 +21,12 @@
 {"hash":18978814,"name":"stresp8266.nosave","sourcebytes":[80,114,111,106,101,99,116,32,110,111,116,32,115,97,118,101,100,32,121,101,116,33,32,80,108,101,97,115,101,32,115,97,118,101,32,105,116,32,102,105,114,115,116,46],"value":"Project not saved yet! Please save it first."},
 {"hash":161093319,"name":"stresp8266.buildexit","sourcebytes":[70,105,114,115,116,44,32,99,114,101,97,116,101,32,83,68,75,67,111,110,102,105,103,32,117,115,105,110,103,32,109,101,110,117,99,111,110,102,105,103],"value":"First, create SDKConfig using menuconfig"},
 {"hash":177906257,"name":"stresp8266.buildsuc","sourcebytes":[66,117,105,108,100,32,115,117,99,99,101,115,115,102,117,108,33],"value":"Build successful!"},
-{"hash":33723738,"name":"stresp8266.buildfaild","sourcebytes":[66,117,105,108,100,32,102,97,105,108,101,100,33,32,69,120,105,116,32,99,111,100,101,58],"value":"Build failed! Exit code:"}
+{"hash":33723738,"name":"stresp8266.buildfaild","sourcebytes":[66,117,105,108,100,32,102,97,105,108,101,100,33,32,69,120,105,116,32,99,111,100,101,58],"value":"Build failed! Exit code:"},
+{"hash":146389313,"name":"stresp8266.noterm","sourcebytes":[78,111,32,84,101,114,109,105,110,97,108,32,102,111,117,110,100,33],"value":"No Terminal found!"},
+{"hash":83328848,"name":"stresp8266.unterm","sourcebytes":[85,110,115,117,112,112,111,114,116,101,100,32,116,101,114,109,105,110,97,108,58,32],"value":"Unsupported terminal: "},
+{"hash":68589728,"name":"stresp8266.lazbuild","sourcebytes":[108,97,122,98,117,105,108,100,32,110,111,116,32,102,111,117,110,100,58,32],"value":"lazbuild not found: "},
+{"hash":47503953,"name":"stresp8266.nolazpro","sourcebytes":[78,111,32,76,97,122,97,114,117,115,32,112,114,111,106,101,99,116,32,102,105,108,101,32,102,111,117,110,100,33],"value":"No Lazarus project file found!"},
+{"hash":203388144,"name":"stresp8266.noppu","sourcebytes":[80,80,85,32,110,111,116,32,102,111,117,110,100,58,32],"value":"PPU not found: "},
+{"hash":85456272,"name":"stresp8266.dumperr","sourcebytes":[112,112,117,100,117,109,112,32,101,114,114,111,114,32,97,116,58,32],"value":"ppudump error at: "},
+{"hash":246684513,"name":"stresp8266.comperr","sourcebytes":[67,111,109,112,105,108,97,116,105,111,110,32,102,97,105,108,101,100,33],"value":"Compilation failed!"}
 ]}

@@ -1,6 +1,6 @@
 { <Some adjustments specifically for programming an ESP8266>
 
-  Copyright (C) <06.12.2026> <Bernd Hübner (wennerer)> <contact: German Lazarusforum>
+  Copyright (C) <18.12.2026> <Bernd Hübner (wennerer)> <contact: German Lazarusforum>
 
   This source is free software; you can redistribute it and/or modify it under the terms of the GNU General Public
   License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later
@@ -51,7 +51,7 @@ type
 
   TMyUartMonitorForm = class (TCustomForm)
   private
-   //MainFrame : TMonitorFrame;
+
   public
    MainFrame : TMonitorFrame;
    constructor CreateNew(AOwner: TComponent; Num: Integer = 0); override;
@@ -66,9 +66,42 @@ var UartMonitorForm    : TMyUartMonitorForm = nil;
     itmESP8266         : TIDEMenuSection;
     DefaultTerminal    : string;
 
+    VisitedUnits: TStringList;
+    ObjectFiles: TStringList;
+    StaticLibraries: TStringList;
+    MainProgramUnits: TStringList;
+
 implementation
 
 
+function OpenSystemTerminal: string;
+const
+  Terminals: array[0..5] of string = (
+    'xfce4-terminal',
+    'gnome-terminal',
+    'konsole',
+    'mate-terminal',
+    'x-terminal-emulator',
+    'xterm'
+  );
+var
+  i: Integer;
+begin
+  Result := '';
+
+  // Direkt installierte Terminal-Emulatoren bevorzugen
+  for i := Low(Terminals) to High(Terminals) do
+  begin
+    Result := FindDefaultExecutablePath(Terminals[i]);
+    if Result <> '' then
+      Exit;
+  end;
+
+  ShowMessage(noterm);
+end;
+
+
+//XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
 { TMyUartMonitorForm }
 constructor TMyUartMonitorForm.CreateNew(AOwner: TComponent; Num: Integer);
@@ -78,6 +111,9 @@ begin
   Caption := 'UART Monitor';
   SetBounds(100,100,1000,400);
   Color := clDefault;
+
+  // Terminal ermitteln
+  DefaultTerminal := OpenSystemTerminal;
 
   MainFrame := TMonitorFrame.Create(self);
   MainFrame.Parent := self;
@@ -105,42 +141,6 @@ begin
 end;
 
 //xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-
-function OpenSystemTerminal : string;
-const
-  // Liste der gängigsten Terminal-Befehle
-  Terminals: array[0..5] of string = (
-    'x-terminal-emulator',
-    'gnome-terminal',
-    'konsole',
-    'xfce4-terminal',
-    'mate-terminal',
-    'xterm'
-  );
-var
-  i: Integer;
-begin
-  Result := '';
-
-  // Das erste verfügbare Terminal im System-PATH suchen
-  for i := Low(Terminals) to High(Terminals) do
-  begin
-    Result := FindDefaultExecutablePath(Terminals[i]);
-    if Result <> '' then
-      Break;
-  end;
-
-  // Falls gar kein Terminal gefunden wurde
-  if Result = '' then
-  begin
-    showmessage('No Terminal found!');
-    Exit;
-  end;
-end;
-
-
-//XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-
 
 function ProjectHasUnsavedChanges: Boolean;
 var
@@ -366,83 +366,17 @@ begin
       ExtractFileName(LazarusIDE.ActiveProject.MainFile.Filename), '');
 end;
 
-//Startet Menuconfig
-{procedure MenuConfig;
-var
-  P: TProcess;
-  ProjectPath: String;
-  IDFPath: String;
-begin
-  // Projektverzeichnis ermitteln
-  ProjectPath := GetProjectPath;
-
-  // ESP-IDF-Verzeichnis aus Umgebungsvariable
-  IDFPath := GetEnvironmentVariable('IDF_PATH');
-
-  // Prüfen
-  if not DirectoryExists(ProjectPath + 'espconfig') then
-  begin
-    ShowMessage(espcon );
-    Exit;
-  end;
-
-  if not DirectoryExists(IDFPath) then
-  begin
-    ShowMessage(idf);
-    Exit;
-  end;
-
-  DefaultTerminal := OpenSystemTerminal;
-  if DefaultTerminal = '' then exit;
-
-  P := TProcess.Create(nil);
-try
-  P.Executable := DefaultTerminal;
-
-  P.CurrentDirectory :=
-    IncludeTrailingPathDelimiter(ProjectPath) + 'espconfig';
-
-  P.Parameters.Add('-e');
-  P.Parameters.Add('bash');
-  P.Parameters.Add('-c');
-
-  P.Parameters.Add(
-  'LAZ_DIR="${IDF_PATH%/ESP8266_RTOS_SDK}"; ' +
-
-  'CROSS_GCC=$(find "$LAZ_DIR/cross" ' +
-  '-name "xtensa-lx106-elf-gcc" -type f -print -quit); ' +
-
-  'if [ -z "$CROSS_GCC" ]; then ' +
-  'echo "FEHLER: Xtensa-Compiler nicht gefunden!"; ' +
-  'read -r -p "Enter zum Schliessen..."; exit 1; fi; ' +
-
-  'CROSS_BIN="$(dirname "$CROSS_GCC")"; ' +
-  'export PATH="$CROSS_BIN:$PATH"; ' +
-
-  'echo "Xtensa-Compiler: $(command -v xtensa-lx106-elf-gcc)"; ' +
-  'echo "Python: $(command -v python)"; ' +
-
-  'python "$IDF_PATH/tools/idf.py" menuconfig; ' +
-
-  'RC=$?; echo; ' +
-  'echo "Beendet mit Exit-Code: $RC"; '
-);
-  P.Options := [poWaitOnExit];
-  P.Execute;
-finally
-  P.Free;
-end;
-end; }
-
 // Startet Menuconfig
 procedure MenuConfig;
 var
-  P: TProcess;
-  ProjectPath: String;
-  IDFPath: String;
-  TerminalName: String;
-  RC: Integer;
-  BuildScript: String;
+  P            : TProcess;
+  ProjectPath  : String;
+  IDFPath      : String;
+  TerminalName : String;
+  RC           : Integer;
+  BuildScript  : String;
+  ScriptFile   : String;
+  SL           : TStringList;
 begin
   // Projektverzeichnis ermitteln
   ProjectPath := GetProjectPath;
@@ -465,8 +399,13 @@ begin
   end;
 
   // Terminal ermitteln
-  DefaultTerminal := OpenSystemTerminal;
-  if DefaultTerminal = '' then Exit;
+  //DefaultTerminal := OpenSystemTerminal;
+  if DefaultTerminal = '' then
+   begin
+    showmessage(noterm);
+    Exit;
+   end;
+
 
   TerminalName := LowerCase(ExtractFileName(DefaultTerminal));
 
@@ -478,7 +417,7 @@ begin
     '-name "xtensa-lx106-elf-gcc" -type f -print -quit); ' +
 
     'if [ -z "$CROSS_GCC" ]; then ' +
-    'echo "FEHLER: Xtensa-Compiler nicht gefunden!"; ' +
+    'echo "ERROR: Xtensa compiler not found!"; ' +
     'exit 1; fi; ' +
 
     'CROSS_BIN="$(dirname "$CROSS_GCC")"; ' +
@@ -490,7 +429,7 @@ begin
     'python "$IDF_PATH/tools/idf.py" menuconfig; ' +
 
     'RC=$?; echo; ' +
-    'echo "Beendet mit Exit-Code: $RC"; ' +
+    'echo "Terminated with exit code: $RC"; ' +
     'exit "$RC"; ';
 
   P := TProcess.Create(nil);
@@ -500,26 +439,48 @@ begin
     P.CurrentDirectory :=
       IncludeTrailingPathDelimiter(ProjectPath) + 'espconfig';
 
-    // Terminalabhängige Parameter
-    if Pos('gnome-terminal', TerminalName) > 0 then
+   // Terminalabhängige Parameter
+    if (Pos('xfce4-terminal', TerminalName) > 0) or
+       (Pos('x-terminal-emulator', TerminalName) > 0) then
+    begin
+      ScriptFile := IncludeTrailingPathDelimiter(ProjectPath) +
+        'espconfig/.menuconfig.sh';
+
+      SL := TStringList.Create;
+      try
+        SL.Text := BuildScript;
+        SL.SaveToFile(ScriptFile);
+      finally
+        SL.Free;
+      end;
+
+      P.Parameters.Add('--disable-server');
+      P.Parameters.Add('--command=bash .menuconfig.sh');
+
+    end
+    else if Pos('gnome-terminal', TerminalName) > 0 then
     begin
       P.Parameters.Add('--wait');
       P.Parameters.Add('--');
+      P.Parameters.Add('bash');
+      P.Parameters.Add('-c');
+      P.Parameters.Add(BuildScript);
     end
     else if Pos('konsole', TerminalName) > 0 then
     begin
       P.Parameters.Add('--separate');
       P.Parameters.Add('-e');
+      P.Parameters.Add('bash');
+      P.Parameters.Add('-c');
+      P.Parameters.Add(BuildScript);
     end
     else
     begin
-      P.Parameters.Add('-e');
+      ShowMessage(unterm + TerminalName);
+      Exit;
     end;
 
-    P.Parameters.Add('bash');
-    P.Parameters.Add('-c');
-    P.Parameters.Add(BuildScript);
-
+    // Terminal starten und auf Beendigung warten
     P.Options := [poWaitOnExit];
     P.Execute;
 
@@ -533,7 +494,6 @@ begin
   if RC <> 0 then
     IDEMessagesWindow.AddCustomMessage(
       mluError, buildfaild + IntToStr(RC));
-
 end;
 
 procedure ConvertSDKConfig(const InFileName, OutFileName: string);
@@ -679,38 +639,49 @@ begin
    exit;
   end;
 
- ProjectPath:=GetProjectPath;
- if not ForceDirectories(ProjectPath+'espconfig'+PathDelim+'main') then
+
+ProjectPath := GetProjectPath;
+
+if not ForceDirectories(ProjectPath + 'espconfig' + PathDelim + 'main') then
+begin
   ShowMessage(menuconf);
+  Exit;
+end;
 
- aFile := TStringList.Create;
-  try
-    aFile.Add('#');
-    aFile.Add('# "main" pseudo-component makefile.');
-    aFile.Add('#');
-    aFile.SaveToFile(ProjectPath+'espconfig'+PathDelim+'main'+PathDelim+'component.mk');
-  finally
-    aFile.Free;
-  end;
+// main/component.mk
+aFile := TStringList.Create;
+try
+  aFile.Add('#');
+  aFile.Add('# "main" pseudo-component makefile.');
+  aFile.Add('#');
+  aFile.SaveToFile(ProjectPath + 'espconfig' + PathDelim +
+                   'main' + PathDelim + 'component.mk');
+finally
+  aFile.Free;
+end;
 
- aFile := TStringList.Create;
-  try
-    aFile.Add('cmake_minimum_required(VERSION 3.5)');
-    aFile.Add('include($ENV{IDF_PATH}/tools/cmake/project.cmake)');
-    aFile.Add('project('+GetProjectFile+')');
-    aFile.SaveToFile(ProjectPath+'espconfig'+PathDelim+'CMakeLists.txt');
-  finally
-    aFile.Free;
-  end;
+// CMakeLists.txt im Projektverzeichnis
+aFile := TStringList.Create;
+try
+  aFile.Add('cmake_minimum_required(VERSION 3.5)');
+  aFile.Add('include($ENV{IDF_PATH}/tools/cmake/project.cmake)');
+  aFile.Add('project(' + GetProjectFile + ')');
+  aFile.SaveToFile(ProjectPath + 'espconfig' + PathDelim +
+                   'CMakeLists.txt');
+finally
+  aFile.Free;
+end;
 
- aFile := TStringList.Create;
-  try
-    aFile.Add('PROJECT_NAME := '+GetProjectFile);
-    aFile.Add('include $(IDF_PATH)/make/project.mk');
-    aFile.SaveToFile(ProjectPath+'espconfig'+PathDelim+'Makefile');
-  finally
-    aFile.Free;
-  end;
+// Makefile
+aFile := TStringList.Create;
+try
+  aFile.Add('PROJECT_NAME := ' + GetProjectFile);
+  aFile.Add('include $(IDF_PATH)/make/project.mk');
+  aFile.SaveToFile(ProjectPath + 'espconfig' + PathDelim +
+                   'Makefile');
+finally
+  aFile.Free;
+end;
 
  // MenuConfig starten
  MenuConfig;
@@ -729,44 +700,411 @@ begin
 end;
 
 //xxxxxxxxxxxxxxxxxxxxxxxXXXXxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-// Libraries kopieren
-procedure ScanAndCopy(const SourceDir, TargetDir: string);
+
+//Projekt kompilieren, mit Option -Cn
+function CompileLazarusProject(const ProjectPath: String): Boolean;
 var
+  P: TProcess;
+  LAZDir: String;
+  LazBuildPath: String;
+  ProjectFile: String;
   SR: TSearchRec;
-  SrcFile, DstFile: string;
 begin
-  if FindFirst(IncludeTrailingPathDelimiter(SourceDir) + '*',
-    faAnyFile, SR) = 0 then
+  Result := False;
+
+  LAZDir := GetEnvironmentVariable('LAZ_DIR');
+
+  LazBuildPath := IncludeTrailingPathDelimiter(LAZDir) +
+    'lazarus' + PathDelim + 'lazbuild';
+
+  if not FileExists(LazBuildPath) then
   begin
-    repeat
-      if (SR.Name = '.') or (SR.Name = '..') then
-        Continue;
+    ShowMessage(lazbuild + LazBuildPath);
+    Exit;
+  end;
 
-      SrcFile := IncludeTrailingPathDelimiter(SourceDir) + SR.Name;
+  // Lazarus-Projektdatei suchen
+  if FindFirst(ProjectPath + '*.lpi', faAnyFile, SR) = 0 then
+  try
+    ProjectFile := ProjectPath + SR.Name;
+  finally
+    FindClose(SR);
+  end
+  else
+  begin
+    ShowMessage(nolazpro);
+    Exit;
+  end;
 
-      if (SR.Attr and faDirectory) <> 0 then
+  P := TProcess.Create(nil);
+  try
+    P.Executable := LazBuildPath;
+
+    P.Parameters.Add('--pcp=' + LAZDir +
+      '/config_lazarus');
+
+    P.Parameters.Add('--build-all');
+    P.Parameters.Add('--opt=-Cn');
+    P.Parameters.Add(ProjectFile);
+
+    P.CurrentDirectory := ProjectPath;
+    P.Options := [poWaitOnExit];
+
+    P.Execute;
+
+    Result := P.ExitStatus = 0;
+
+  finally
+    P.Free;
+  end;
+end;
+
+function FindPPU(const UnitName: string): string;
+var
+  FileName: string;
+  RTLPath: string;
+
+begin
+
+  FileName := GetProjectPath + 'lib/xtensa-freertos/' +
+              LowerCase(UnitName) + '.ppu';
+
+  if FileExists(FileName) then
+    Exit(FileName);
+
+  RTLPath :=
+  GetEnvironmentVariable('LAZ_DIR') +
+  '/fpc/lib/fpc/3.3.1/units/xtensa-freertos/rtl';
+
+  FileName := RTLPath + PathDelim +
+              LowerCase(UnitName) + '.ppu';
+
+  if FileExists(FileName) then
+    Exit(FileName);
+
+  Result := '';
+end;
+
+
+procedure ScanPPU(const UnitName: string);
+var
+  P            : TProcess;
+  Output       : TStringList;
+  PPUFile      : string;
+  Line         : string;
+  DepUnit      : string;
+  ObjFile      : string;
+  LibName      : string;
+  P1, P2       : SizeInt;
+  i            : Integer;
+  PPUDUMPPath  : string;
+  Mem          : TMemoryStream;
+  Buffer       : array[0..4095] of Byte;
+  N            : Integer;
+begin
+  if VisitedUnits.IndexOf(LowerCase(UnitName)) >= 0 then
+    Exit;
+
+  VisitedUnits.Add(LowerCase(UnitName));
+
+  PPUFile := FindPPU(UnitName);
+
+  if PPUFile = '' then
+    raise Exception.Create(noppu + UnitName);
+
+  PPUDUMPPath :=
+    GetEnvironmentVariable('LAZ_DIR') + '/fpc/bin/ppudump';
+
+  P := TProcess.Create(nil);
+  Output := TStringList.Create;
+  try
+    P.Executable := PPUDUMPPath;
+    P.Parameters.Add(PPUFile);
+    P.Options := [poUsePipes];
+    P.Execute;
+
+    Mem := TMemoryStream.Create;
+    try
+      while P.Running or (P.Output.NumBytesAvailable > 0) do
       begin
-        ScanAndCopy(SrcFile, TargetDir);
-      end
-      else
-      begin
-        if LowerCase(ExtractFileExt(SR.Name)) = '.a' then
+        N := P.Output.NumBytesAvailable;
+
+        if N > SizeOf(Buffer) then
+          N := SizeOf(Buffer);
+
+        if N > 0 then
         begin
-          DstFile := IncludeTrailingPathDelimiter(TargetDir) + SR.Name;
-
-          if not CopyFile(SrcFile, DstFile, [cffOverwriteFile]) then
-            raise Exception.Create('Fehler beim Kopieren: ' + SrcFile);
-        end;
+          N := P.Output.Read(Buffer, N);
+          if N > 0 then
+            Mem.WriteBuffer(Buffer, N);
+        end
+        else
+          Sleep(1);
       end;
 
-    until FindNext(SR) <> 0;
+      if P.ExitStatus <> 0 then
+        raise Exception.Create(dumperr + PPUFile);
 
-    FindClose(SR);
+      Mem.Position := 0;
+      Output.LoadFromStream(Mem);
+    finally
+      Mem.Free;
+    end;
+
+    for i := 0 to Output.Count - 1 do
+    begin
+      Line := Trim(Output[i]);
+
+      if Pos('Uses unit:', Line) = 1 then
+      begin
+        P1 := Pos(':', Line) + 1;
+        P2 := Pos('(', Line);
+
+        if P2 > P1 then
+        begin
+          DepUnit := Trim(Copy(Line, P1, P2 - P1));
+          ScanPPU(DepUnit);
+        end;
+      end
+      else if Pos('Link unit object file:', Line) = 1 then
+      begin
+        ObjFile := Trim(Copy(Line,
+          Length('Link unit object file:') + 1, MaxInt));
+
+        P1 := Pos('(', ObjFile);
+        if P1 > 0 then
+          ObjFile := Trim(Copy(ObjFile, 1, P1 - 1));
+
+        if (LowerCase(ObjFile) <> 'esp8266rtos_30400.o') and
+         (ObjectFiles.IndexOf(ObjFile) < 0) then
+           ObjectFiles.Add(ObjFile);
+      end
+      else if Pos('Link other static lib:', Line) = 1 then
+      begin
+        LibName := Trim(Copy(Line,
+          Length('Link other static lib:') + 1, MaxInt));
+
+        P1 := Pos('(', LibName);
+        if P1 > 0 then
+          LibName := Trim(Copy(LibName, 1, P1 - 1));
+
+        if StaticLibraries.IndexOf(LibName) < 0 then
+          StaticLibraries.Add(LibName);
+      end;
+    end;
+
+  finally
+    Output.Free;
+    P.Free;
+  end;
+end;
+
+procedure GenerateCMakeLists;
+var
+  SL: TStringList;
+  i: Integer;
+  ObjFile: string;
+begin
+  SL := TStringList.Create;
+  try
+    SL.Add('set(PASCAL_OBJ_DIR "${CMAKE_CURRENT_LIST_DIR}/../../lib/xtensa-freertos")');
+    SL.Add('set(FPC_RTL_DIR "$ENV{LAZ_DIR}/fpc/lib/fpc/3.3.1/units/xtensa-freertos/rtl")');
+    SL.Add('');
+    SL.Add('idf_component_register(');
+    SL.Add('    SRCS');
+
+    // Hauptprogramm
+    SL.Add('        "${PASCAL_OBJ_DIR}/'+GetProjectFile+'.o"');
+
+    // Automatisch ermittelte Objektdateien
+    for i := 0 to ObjectFiles.Count - 1 do
+    begin
+      ObjFile := ObjectFiles[i];
+
+      if FileExists(GetProjectPath + 'lib/xtensa-freertos/' + ObjFile) then
+        SL.Add('        "${PASCAL_OBJ_DIR}/' + ObjFile + '"')
+      else
+        SL.Add('        "${FPC_RTL_DIR}/' + ObjFile + '"');
+    end;
+
+    SL.Add('    INCLUDE_DIRS "."');
+    SL.Add('    REQUIRES esp8266 pthread');
+    SL.Add(')');
+    SL.Add('');
+
+    SL.SaveToFile(GetProjectPath +
+      'espconfig/main/CMakeLists.txt');
+
+  finally
+    SL.Free;
+  end;
+end;
+
+procedure StartScan;
+var
+  i: Integer;
+begin
+  VisitedUnits := TStringList.Create;
+  ObjectFiles := TStringList.Create;
+  StaticLibraries := TStringList.Create;
+  try
+    VisitedUnits.CaseSensitive := False;
+    ObjectFiles.CaseSensitive := False;
+    StaticLibraries.CaseSensitive := False;
+
+    // Direkte Units des Hauptprogramms dynamisch ermitteln
+    for i := 0 to MainProgramUnits.Count - 1 do
+      ScanPPU(MainProgramUnits[i]);
+
+    // Target-Unit separat behandeln
+    ScanPPU('esp8266rtos_30400');
+
+   // CMake-Datei erzeugen, solange die Listen noch existieren
+    GenerateCMakeLists;
+  finally
+    StaticLibraries.Free;
+    ObjectFiles.Free;
+    VisitedUnits.Free;
   end;
 end;
 
 
-// Libraries, Bootloader erzeugen
+
+
+procedure ScanMainUses(const SourceFile: string);
+var
+  SL: TStringList;
+  Source, Token: string;
+  i: Integer;
+  InUses: Boolean;
+  InString: Boolean;
+  InBraceComment: Boolean;
+  InParenComment: Boolean;
+  InLineComment: Boolean;
+  C: Char;
+begin
+  MainProgramUnits.Clear;
+
+  SL := TStringList.Create;
+  try
+    SL.LoadFromFile(SourceFile);
+    Source := SL.Text;
+  finally
+    SL.Free;
+  end;
+
+  Token := '';
+  InUses := False;
+  InString := False;
+  InBraceComment := False;
+  InParenComment := False;
+  InLineComment := False;
+
+  i := 1;
+  while i <= Length(Source) do
+  begin
+    C := Source[i];
+
+    // Kommentare
+    if InBraceComment then
+    begin
+      if C = '}' then
+        InBraceComment := False;
+      Inc(i);
+      Continue;
+    end;
+
+    if InParenComment then
+    begin
+      if (C = '*') and (i < Length(Source)) and
+         (Source[i + 1] = ')') then
+      begin
+        InParenComment := False;
+        Inc(i, 2);
+      end
+      else
+        Inc(i);
+      Continue;
+    end;
+
+    if InLineComment then
+    begin
+      if C in [#10, #13] then
+        InLineComment := False;
+      Inc(i);
+      Continue;
+    end;
+
+    if InString then
+    begin
+      if C = '''' then
+      begin
+        InString := False;
+        Inc(i);
+      end
+      else
+        Inc(i);
+      Continue;
+    end;
+
+    if C = '{' then
+    begin
+      InBraceComment := True;
+      Inc(i);
+      Continue;
+    end;
+
+    if (C = '(') and (i < Length(Source)) and
+       (Source[i + 1] = '*') then
+    begin
+      InParenComment := True;
+      Inc(i, 2);
+      Continue;
+    end;
+
+    if (C = '/') and (i < Length(Source)) and
+       (Source[i + 1] = '/') then
+    begin
+      InLineComment := True;
+      Inc(i, 2);
+      Continue;
+    end;
+
+    if C = '''' then
+    begin
+      InString := True;
+      Inc(i);
+      Continue;
+    end;
+
+    if C in ['A'..'Z', 'a'..'z', '0'..'9', '_'] then
+      Token := Token + C
+    else
+    begin
+      if SameText(Token, 'uses') then
+        InUses := True
+      else if InUses and SameText(Token, 'begin') then
+        InUses := False
+      else if InUses and (Token <> '') then
+        MainProgramUnits.Add(LowerCase(Token));
+
+      Token := '';
+
+      if InUses and (C = ';') then
+        InUses := False;
+    end;
+
+    Inc(i);
+  end;
+
+  if Token <> '' then
+    if InUses then
+      MainProgramUnits.Add(LowerCase(Token));
+end;
+
+
+
+// Build erzeugen
 procedure OnCmdBuildClick(Sender: TObject);
 var
   P              : TProcess;
@@ -776,7 +1114,21 @@ var
   BuildScript    : String;
   ExitCode       : Integer;
   TargetDir      : string;
+  ExitFile       : String;
+  ExitFileContent: TStringList;
 begin
+ MainProgramUnits := TStringList.Create;
+try
+  ScanMainUses(GetProjectPath + GetProjectFile+'.lpr');
+
+  StartScan;
+  //GenerateCMakeLists;
+finally
+  MainProgramUnits.Free;
+end;
+
+
+
   // Nachrichtenfenster aktivieren und nach vorne holen
   IDEMessagesWindow.Clear;
   IDEWindowCreators.ShowForm(IDEMessagesWindow, True);
@@ -800,10 +1152,29 @@ begin
     Exit;
   end;
 
+  if DefaultTerminal = '' then
+   begin
+    showmessage(noterm);
+    Exit;
+   end;
   // Terminal ermitteln
   TerminalName := LowerCase(ExtractFileName(DefaultTerminal));
 
-  // Bash-Skript
+  //Buildfehler durchreichen
+  ExitFile := IncludeTrailingPathDelimiter(ProjectPath) +
+  'espconfig' + PathDelim + '.build_exitcode';
+
+  DeleteFile(ExitFile);
+
+ // Pascal-Projekt mit FPC kompilieren
+ if not CompileLazarusProject(ProjectPath) then
+  begin
+   IDEMessagesWindow.AddCustomMessage(
+    mluError, comperr);
+   Exit;
+  end;
+
+ // Bash-Skript
   BuildScript :=
     'LAZ_DIR="${IDF_PATH%/ESP8266_RTOS_SDK}"; ' +
 
@@ -811,7 +1182,7 @@ begin
     '-name "xtensa-lx106-elf-gcc" -type f -print -quit); ' +
 
     'if [ -z "$CROSS_GCC" ]; then ' +
-    'echo "FEHLER: Xtensa-Compiler nicht gefunden!"; ' +
+    'echo "ERROR: Xtensa compiler not found!"; ' +
     'exit 1; fi; ' +
 
     'CROSS_BIN="$(dirname "$CROSS_GCC")"; ' +
@@ -822,13 +1193,12 @@ begin
 
     'python "$IDF_PATH/tools/idf.py" build; ' +
 
-    'RC=$?; echo; ' +
-
-
-     'echo; ' +
-     'echo "Beendet mit Exit-Code: $RC"; ' +
-  //   'read -r -p "Enter zum Schliessen..."; ' +
-     'exit "$RC"';
+    'RC=$?; ' +
+    'echo; ' +
+    'echo "Terminated with an exit code: $RC"; ' +
+    'echo "$RC" > "' + ExitFile + '"; ' +
+    'read -r -p "Press Enter to close/Enter zum Schliessen..."; ' +
+    'exit "$RC";';
 
   P := TProcess.Create(nil);
   try
@@ -838,19 +1208,26 @@ begin
       IncludeTrailingPathDelimiter(ProjectPath) + 'espconfig';
 
     // Unterschiedliche Terminals
-    if (Pos('gnome-terminal', TerminalName) > 0) then
+    if Pos('xfce4-terminal', TerminalName) > 0 then
+     begin
+      P.Parameters.Add('--disable-server');
+      //P.Parameters.Add('--hold');
+      P.Parameters.Add('--execute');
+     end
+    else if Pos('gnome-terminal', TerminalName) > 0 then
      begin
       P.Parameters.Add('--wait');
       P.Parameters.Add('--');
      end
-    else if (Pos('konsole', TerminalName) > 0) then
+    else if Pos('konsole', TerminalName) > 0 then
      begin
       P.Parameters.Add('--separate');
       P.Parameters.Add('-e');
      end
     else
      begin
-      P.Parameters.Add('-e');
+      ShowMessage(unterm + TerminalName);
+      Exit;
      end;
 
    P.Parameters.Add('bash');
@@ -861,7 +1238,20 @@ begin
    P.Execute;
 
    // Exit-Code sichern, solange P noch existiert
-   ExitCode := P.ExitStatus;
+   ExitCode := -1;
+
+   if FileExists(ExitFile) then
+    begin
+     ExitFileContent := TStringList.Create;
+     try
+      ExitFileContent.LoadFromFile(ExitFile);
+
+      if ExitFileContent.Count > 0 then
+       ExitCode := StrToIntDef(Trim(ExitFileContent[0]), -1);
+     finally
+       ExitFileContent.Free;
+     end;
+end;
 
   finally
     P.Free;
@@ -877,27 +1267,6 @@ begin
     exit;
    end;
 
-  //Alle Libraries nach /Libraries kopieren
-  TargetDir := IncludeTrailingPathDelimiter(ProjectPath) + 'libraries';
-
-if not ForceDirectories(TargetDir) then
-begin
-  ShowMessage('Libraries-Verzeichnis konnte nicht erstellt werden!');
-  Exit;
-end;
-
-try
-  ScanAndCopy(
-    IncludeTrailingPathDelimiter(ProjectPath) + 'espconfig',
-    TargetDir
-  );
-except
-  on E: Exception do
-  begin
-    ShowMessage(E.Message);
-    Exit;
-  end;
-end;
 end;
 
 

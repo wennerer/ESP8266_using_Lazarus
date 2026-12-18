@@ -31,6 +31,16 @@ resourcestring
   buildexit          = 'First, create SDKConfig using menuconfig';
   buildsuc           = 'Build successful!';
   buildfaild         = 'Build failed! Exit code:';
+  noterm             = 'No Terminal found!';
+  unterm             = 'Unsupported terminal: ';
+  lazbuild           = 'lazbuild not found: ';
+  nolazpro           = 'No Lazarus project file found!';
+  noppu              = 'PPU not found: ';
+  dumperr            = 'ppudump error at: ';
+  comperr            = 'Compilation failed!';
+
+
+
 
 implementation
 

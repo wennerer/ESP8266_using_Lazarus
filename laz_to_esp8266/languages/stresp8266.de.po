@@ -17,11 +17,15 @@ msgstr "Erzeuge zunächst SDKConfig mittels menuconfig"
 
 #: stresp8266.buildfaild
 msgid "Build failed! Exit code:"
-msgstr ""
+msgstr "Build fehlgschlagen! Exit code: "
 
 #: stresp8266.buildsuc
 msgid "Build successful!"
-msgstr ""
+msgstr "Buid erfolgreich!"
+
+#: stresp8266.comperr
+msgid "Compilation failed!"
+msgstr "Fehler beim Kompilieren!"
 
 #: stresp8266.del
 msgid "ESP8266 is being deleted..."
@@ -35,6 +39,10 @@ msgstr "FEHLER beim Löschen! Exit-Code: "
 msgid "ESP8266 successfully deleted"
 msgstr "ESP8266 erfolgreich gelöscht"
 
+#: stresp8266.dumperr
+msgid "ppudump error at: "
+msgstr "ppudump Fehler bei: "
+
 #: stresp8266.errorfound
 msgid "The project directory could not be found"
 msgstr "Das Projektverzeichnis kann nicht gefunden werden"
@@ -46,6 +54,10 @@ msgstr "Verzeichnis \"espconfig\" nicht gefunden!"
 #: stresp8266.idf
 msgid "IDF_PATH not found!"
 msgstr "IDF_PATH nicht gefunden!"
+
+#: stresp8266.lazbuild
+msgid "lazbuild not found: "
+msgstr "lazbuild nicht gefunden: "
 
 #: stresp8266.menuconf
 msgid "The menuconfig directory could not be created!"
@@ -75,6 +87,14 @@ msgstr "Erzeuge SDK Config mittels menuconfig"
 msgid "UART-Monitor"
 msgstr "UART-Monitor"
 
+#: stresp8266.nolazpro
+msgid "No Lazarus project file found!"
+msgstr "Keine Lazarus Projektdatei gefunden! "
+
+#: stresp8266.noppu
+msgid "PPU not found: "
+msgstr "PPU nicht gefunden: "
+
 #: stresp8266.nopro
 msgid "No active project or main file!"
 msgstr "Kein aktives Projekt oder Hauptdatei gefunden!"
@@ -82,6 +102,10 @@ msgstr "Kein aktives Projekt oder Hauptdatei gefunden!"
 #: stresp8266.nosave
 msgid "Project not saved yet! Please save it first."
 msgstr "Projekt noch nicht gespeichert! Bitte zuerst speichern."
+
+#: stresp8266.noterm
+msgid "No Terminal found!"
+msgstr "Kein Terminal gefunden!"
 
 #: stresp8266.notfound
 msgid "Lazarus configuration path not found!"
@@ -99,7 +123,10 @@ msgstr "Fehler beim Erzeugen der SDKConfig.inc"
 msgid "sdkconfig not found: "
 msgstr "sdkconfig nicht gefunden: "
 
+#: stresp8266.unterm
+msgid "Unsupported terminal: "
+msgstr "Nicht unterstützes Terminal: "
+
 #: stresp8266.wentwrong1
 msgid "Something went wrong! It will use the port set in the UART monitor. The selected port is: "
 msgstr "Es ist ein Fehler aufgetreten! Es wird der im UART-Monitor eingestellte Port verwendet. Der ausgewählte Port lautet: "
-
