@@ -4,12 +4,20 @@
 #Flashaufruf in Lazarus:
 #bash /home/user/Programme/ESP8266_using_Lazarus/cross/defaults/flashcommand.sh "$(ProjPath)"  
 
+PORT="/dev/ttyUSB0"
+
+if [[ ! -c "$PORT" ]]; then
+    echo "Error: Serial port $PORT not found!"
+    exit 1
+fi
+
 if [[ -z "$1" ]]; then
     echo "Error: No ProjPath has been passed!"
     exit 1
 fi
 
 Project_Path="$1"
+Project_Path="${Project_Path%/*}/"
 LAZ_DIR="$HOME/Programme/ESP8266_using_Lazarus"
 IDF_PATH="$LAZ_DIR/ESP8266_RTOS_SDK"
 
@@ -20,7 +28,8 @@ cd "$Project_Path/espconfig" || exit 1
 
 "$LAZ_DIR/venv/bin/python" \
     "$IDF_PATH/tools/idf.py" \
-    -p /dev/ttyUSB0 flash
+    -p "$PORT" \
+    flash
 
 RC=$?
 echo

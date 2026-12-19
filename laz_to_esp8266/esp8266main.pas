@@ -717,6 +717,7 @@ begin
   LazBuildPath := IncludeTrailingPathDelimiter(LAZDir) +
     'lazarus' + PathDelim + 'lazbuild';
 
+
   if not FileExists(LazBuildPath) then
   begin
     ShowMessage(lazbuild + LazBuildPath);
@@ -1120,38 +1121,18 @@ var
   LineBuffer     : String;
   MsgLine        : TMessageLine;
 begin
- MainProgramUnits := TStringList.Create;
-try
-  ScanMainUses(GetProjectPath + GetProjectFile+'.lpr');
 
-  StartScan;
-  //GenerateCMakeLists;
-finally
-  MainProgramUnits.Free;
-end;
-
-
-
-  // Nachrichtenfenster aktivieren und nach vorne holen
+ // Nachrichtenfenster aktivieren und nach vorne holen
   IDEMessagesWindow.Clear;
   IDEWindowCreators.ShowForm(IDEMessagesWindow, True);
 
-  // Projektverzeichnis ermitteln
+ // Projektverzeichnis ermitteln
   ProjectPath := GetProjectPath;
 
-  // ESP-IDF-Verzeichnis aus Umgebungsvariable
-  IDFPath := GetEnvironmentVariable('IDF_PATH');
-
-  // Prüfen ob espconfig erzeugt wurde
+ // Prüfen ob espconfig erzeugt wurde
   if not DirectoryExists(IncludeTrailingPathDelimiter(ProjectPath) + 'espconfig') then
   begin
     ShowMessage(buildexit);
-    Exit;
-  end;
-
-  if not DirectoryExists(IDFPath) then
-  begin
-    ShowMessage(idf);
     Exit;
   end;
 
@@ -1162,6 +1143,26 @@ end;
     mluError, comperr);
    Exit;
   end;
+
+  // ESP-IDF-Verzeichnis aus Umgebungsvariable
+  IDFPath := GetEnvironmentVariable('IDF_PATH');
+
+  if not DirectoryExists(IDFPath) then
+  begin
+    ShowMessage(idf);
+    Exit;
+  end;
+
+ MainProgramUnits := TStringList.Create;
+try
+  ScanMainUses(GetProjectPath + GetProjectFile+'.lpr');
+
+  StartScan;
+  //GenerateCMakeLists;
+finally
+  MainProgramUnits.Free;
+end;
+
 
  // Skript
     BuildScript :=
