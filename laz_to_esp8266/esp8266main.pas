@@ -1110,12 +1110,15 @@ var
   P              : TProcess;
   ProjectPath    : String;
   IDFPath        : String;
-  TerminalName   : String;
+  //TerminalName   : String;
   BuildScript    : String;
   ExitCode       : Integer;
-  TargetDir      : string;
-  ExitFile       : String;
-  ExitFileContent: TStringList;
+  //TargetDir      : string;
+  Buffer         : array[0..4095] of Byte;
+  BytesRead      : LongInt;
+  i              : Integer;
+  LineBuffer     : String;
+  MsgLine        : TMessageLine;
 begin
  MainProgramUnits := TStringList.Create;
 try
@@ -1152,20 +1155,6 @@ end;
     Exit;
   end;
 
-  if DefaultTerminal = '' then
-   begin
-    showmessage(noterm);
-    Exit;
-   end;
-  // Terminal ermitteln
-  TerminalName := LowerCase(ExtractFileName(DefaultTerminal));
-
-  //Buildfehler durchreichen
-  ExitFile := IncludeTrailingPathDelimiter(ProjectPath) +
-  'espconfig' + PathDelim + '.build_exitcode';
-
-  DeleteFile(ExitFile);
-
  // Pascal-Projekt mit FPC kompilieren
  if not CompileLazarusProject(ProjectPath) then
   begin
@@ -1174,8 +1163,8 @@ end;
    Exit;
   end;
 
- // Bash-Skript
-  BuildScript :=
+ // Skript
+    BuildScript :=
     'LAZ_DIR="${IDF_PATH%/ESP8266_RTOS_SDK}"; ' +
 
     'CROSS_GCC=$(find "$LAZ_DIR/cross" ' +
@@ -1191,81 +1180,98 @@ end;
     'echo "Xtensa-Compiler: $(command -v xtensa-lx106-elf-gcc)"; ' +
     'echo "Python: $(command -v python)"; ' +
 
-    'python "$IDF_PATH/tools/idf.py" build; ' +
+    'python "$IDF_PATH/tools/idf.py" build 2>&1; ' +
 
-    'RC=$?; ' +
-    'echo; ' +
-    'echo "Terminated with an exit code: $RC"; ' +
-    'echo "$RC" > "' + ExitFile + '"; ' +
-    'read -r -p "Press Enter to close/Enter zum Schliessen..."; ' +
-    'exit "$RC";';
+    'exit $?';
 
+
+  // Build direkt aus Lazarus starten
   P := TProcess.Create(nil);
+  LineBuffer := '';
+
   try
-    P.Executable := DefaultTerminal;
+    P.Executable := '/bin/bash';
+    P.Parameters.Add('-c');
+    P.Parameters.Add(BuildScript);
 
     P.CurrentDirectory :=
       IncludeTrailingPathDelimiter(ProjectPath) + 'espconfig';
 
-    // Unterschiedliche Terminals
-    if Pos('xfce4-terminal', TerminalName) > 0 then
-     begin
-      P.Parameters.Add('--disable-server');
-      //P.Parameters.Add('--hold');
-      P.Parameters.Add('--execute');
-     end
-    else if Pos('gnome-terminal', TerminalName) > 0 then
-     begin
-      P.Parameters.Add('--wait');
-      P.Parameters.Add('--');
-     end
-    else if Pos('konsole', TerminalName) > 0 then
-     begin
-      P.Parameters.Add('--separate');
-      P.Parameters.Add('-e');
-     end
-    else
-     begin
-      ShowMessage(unterm + TerminalName);
-      Exit;
-     end;
+    // Ausgabe und Fehlerausgabe über Pipe abfangen
+    P.Options := [poUsePipes];
 
-   P.Parameters.Add('bash');
-   P.Parameters.Add('-c');
-   P.Parameters.Add(BuildScript);
+    P.Execute;
 
-   P.Options := [poWaitOnExit];
-   P.Execute;
-
-   // Exit-Code sichern, solange P noch existiert
-   ExitCode := -1;
-
-   if FileExists(ExitFile) then
+    // Laufende Ausgabe lesen
+    while P.Running or (P.Output.NumBytesAvailable > 0) do
     begin
-     ExitFileContent := TStringList.Create;
-     try
-      ExitFileContent.LoadFromFile(ExitFile);
+      BytesRead := P.Output.NumBytesAvailable;
 
-      if ExitFileContent.Count > 0 then
-       ExitCode := StrToIntDef(Trim(ExitFileContent[0]), -1);
-     finally
-       ExitFileContent.Free;
+      if BytesRead > 0 then
+      begin
+        if BytesRead > SizeOf(Buffer) then
+          BytesRead := SizeOf(Buffer);
+
+        BytesRead := P.Output.Read(Buffer, BytesRead);
+
+        for i := 0 to BytesRead - 1 do
+        begin
+          if Buffer[i] = 10 then
+          begin
+            if LineBuffer <> '' then
+            begin
+               MsgLine := IDEMessagesWindow.AddCustomMessage(
+                mluImportant, LineBuffer);
+              // Zur letzten Meldung scrollen
+               IDEMessagesWindow.SelectMsgLine(MsgLine);
+
+              // Auswahl wieder aufheben
+               IDEMessagesWindow.SelectMsgLine(nil);
+
+              LineBuffer := '';
+            end;
+          end
+          else if Buffer[i] <> 13 then
+            LineBuffer := LineBuffer + Chr(Buffer[i]);
+        end;
+      end
+      else
+        Sleep(10);
+
+      // Lazarus-Oberfläche aktuell halten
+      Application.ProcessMessages;
+    end;
+
+    // Letzte Zeile ausgeben falls kein Zeilenumbruch vorhanden
+    if LineBuffer <> '' then
+     begin
+      MsgLine := IDEMessagesWindow.AddCustomMessage(
+       mluImportant, LineBuffer);
+      IDEMessagesWindow.SelectMsgLine(MsgLine);
+      IDEMessagesWindow.SelectMsgLine(nil);
      end;
-end;
+
+    // Exit-Code des Build-Prozesses
+    ExitCode := P.ExitStatus;
 
   finally
     P.Free;
   end;
 
-  // Ergebnis im Lazarus-Nachrichtenfenster anzeigen
+  // Ergebnis anzeigen
   if ExitCode = 0 then
-    IDEMessagesWindow.AddCustomMessage(mluImportant, buildsuc)
+    MsgLine :=IDEMessagesWindow.AddCustomMessage(mluImportant, buildsuc)
   else
-   begin
-    IDEMessagesWindow.AddCustomMessage(
+  begin
+    MsgLine :=IDEMessagesWindow.AddCustomMessage(
       mluError, buildfaild + IntToStr(ExitCode));
-    exit;
-   end;
+    Exit;
+  end;
+  // Zur letzten Meldung scrollen
+  IDEMessagesWindow.SelectMsgLine(MsgLine);
+
+  // Auswahl wieder aufheben
+  IDEMessagesWindow.SelectMsgLine(nil);
 
 end;
 

@@ -155,9 +155,6 @@ begin
   NewSource:='program Project1;'+
              LineEnding+
              LineEnding+
-             '//{$Include sdkconfig.inc}'+
-             LineEnding+
-             LineEnding+
              '//uses'+ 
              LineEnding+
              '//fmem,'+
