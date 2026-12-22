@@ -17,15 +17,27 @@ msgstr "Erzeuge zunächst SDKConfig mittels menuconfig"
 
 #: stresp8266.buildfaild
 msgid "Build failed! Exit code:"
-msgstr "Build fehlgschlagen! Exit code: "
+msgstr "Build fehlgschlagen! Exit code:"
 
 #: stresp8266.buildsuc
 msgid "Build successful!"
 msgstr "Buid erfolgreich!"
 
+#: stresp8266.cleanerr
+msgid "ERROR: Clean failed. Exit code: "
+msgstr "Fehler: Clean fehl geschlagen. Exitcode: "
+
+#: stresp8266.cleansuc
+msgid "Clean successfully. Exit code: "
+msgstr "Clean erfolgreich. Exitcode: "
+
 #: stresp8266.comperr
 msgid "Compilation failed!"
 msgstr "Fehler beim Kompilieren!"
+
+#: stresp8266.compsuc
+msgid "Compiled successfully"
+msgstr "Erfolgreich kompiliert"
 
 #: stresp8266.del
 msgid "ESP8266 is being deleted..."
@@ -51,6 +63,18 @@ msgstr "Das Projektverzeichnis kann nicht gefunden werden"
 msgid "Directory “espconfig” not found!"
 msgstr "Verzeichnis \"espconfig\" nicht gefunden!"
 
+#: stresp8266.flasherr
+msgid "ERROR: Flash failed. Exit code: "
+msgstr "FEHLER: Flash fehlgeschlagen. Exit-Code: "
+
+#: stresp8266.fullcleanerr
+msgid "ERROR: FullClean failed. Exit code: "
+msgstr "Fehler: FullClean fehlgeschlagen. Exitcode: "
+
+#: stresp8266.fullcleansuc
+msgid "FullClean successfully. Exit code: "
+msgstr "FullClean erfolgreich. Exitcode: "
+
 #: stresp8266.idf
 msgid "IDF_PATH not found!"
 msgstr "IDF_PATH nicht gefunden!"
@@ -64,8 +88,13 @@ msgid "The menuconfig directory could not be created!"
 msgstr "Das menuconfig Verzeichnis konnte nicht erstellt werden!"
 
 #: stresp8266.mnubuild
-msgid "Build Libraries, Bootloader..."
-msgstr "Erstelle Libraries, Bootloader..."
+msgctxt "stresp8266.mnubuild"
+msgid "Only Compile"
+msgstr "Nur Kompilieren"
+
+#: stresp8266.mnuclean
+msgid "Deletes the build (idf.py clean)"
+msgstr "Löscht das Build (idf.py clean)"
 
 #: stresp8266.mnuerasechip
 msgid "Erase Chip"
@@ -74,6 +103,19 @@ msgstr "Chip löschen"
 #: stresp8266.mnuesp8266
 msgid "ESP8266"
 msgstr "ESP8266"
+
+#: stresp8266.mnuflash
+msgid "Compile and Flash"
+msgstr "Kompilieren und Flashen"
+
+#: stresp8266.mnufullclean
+msgid "Deletes the build and the configuration (idf.py fullclean)"
+msgstr "Löscht das Build und die Konfiguration (idf.py fullclean)"
+
+#: stresp8266.mnuidfbuild
+msgctxt "stresp8266.mnuidfbuild"
+msgid "Create Build (Libraries, Bootloader...)"
+msgstr "Erzeuge ein Build  (Libraries, Bootloader...)"
 
 #: stresp8266.mnureadchip
 msgid "Read Chip-ID"
@@ -87,9 +129,13 @@ msgstr "Erzeuge SDK Config mittels menuconfig"
 msgid "UART-Monitor"
 msgstr "UART-Monitor"
 
+#: stresp8266.mnutemplate
+msgid "New ESP8266 Project"
+msgstr "Neues ESP8266 Projekt"
+
 #: stresp8266.nolazpro
 msgid "No Lazarus project file found!"
-msgstr "Keine Lazarus Projektdatei gefunden! "
+msgstr "Keine Lazarus Projektdatei gefunden!"
 
 #: stresp8266.noppu
 msgid "PPU not found: "

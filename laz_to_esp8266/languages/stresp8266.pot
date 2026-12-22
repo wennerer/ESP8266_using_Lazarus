@@ -13,8 +13,20 @@ msgstr ""
 msgid "Build successful!"
 msgstr ""
 
+#: stresp8266.cleanerr
+msgid "ERROR: Clean failed. Exit code: "
+msgstr ""
+
+#: stresp8266.cleansuc
+msgid "Clean successfully. Exit code: "
+msgstr ""
+
 #: stresp8266.comperr
 msgid "Compilation failed!"
+msgstr ""
+
+#: stresp8266.compsuc
+msgid "Compiled successfully"
 msgstr ""
 
 #: stresp8266.del
@@ -41,6 +53,18 @@ msgstr ""
 msgid "Directory “espconfig” not found!"
 msgstr ""
 
+#: stresp8266.flasherr
+msgid "ERROR: Flash failed. Exit code: "
+msgstr ""
+
+#: stresp8266.fullcleanerr
+msgid "ERROR: FullClean failed. Exit code: "
+msgstr ""
+
+#: stresp8266.fullcleansuc
+msgid "FullClean successfully. Exit code: "
+msgstr ""
+
 #: stresp8266.idf
 msgid "IDF_PATH not found!"
 msgstr ""
@@ -54,7 +78,12 @@ msgid "The menuconfig directory could not be created!"
 msgstr ""
 
 #: stresp8266.mnubuild
-msgid "Build Libraries, Bootloader..."
+msgctxt "stresp8266.mnubuild"
+msgid "Only Compile"
+msgstr ""
+
+#: stresp8266.mnuclean
+msgid "Deletes the build (idf.py clean)"
 msgstr ""
 
 #: stresp8266.mnuerasechip
@@ -63,6 +92,19 @@ msgstr ""
 
 #: stresp8266.mnuesp8266
 msgid "ESP8266"
+msgstr ""
+
+#: stresp8266.mnuflash
+msgid "Compile and Flash"
+msgstr ""
+
+#: stresp8266.mnufullclean
+msgid "Deletes the build and the configuration (idf.py fullclean)"
+msgstr ""
+
+#: stresp8266.mnuidfbuild
+msgctxt "stresp8266.mnuidfbuild"
+msgid "Create Build (Libraries, Bootloader...)"
 msgstr ""
 
 #: stresp8266.mnureadchip
@@ -75,6 +117,10 @@ msgstr ""
 
 #: stresp8266.mnushowuartmonitor
 msgid "UART-Monitor"
+msgstr ""
+
+#: stresp8266.mnutemplate
+msgid "New ESP8266 Project"
 msgstr ""
 
 #: stresp8266.nolazpro

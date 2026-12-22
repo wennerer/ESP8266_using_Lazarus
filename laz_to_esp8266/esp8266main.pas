@@ -26,7 +26,7 @@ uses
   Classes, SysUtils, IDEWindowIntf, MenuIntf, IDECommands, Forms, LCLType,
   Dialogs, Graphics, uartmonitor_frame, Process, IDEMsgIntf, IDEExternToolIntf,
   LazIDEIntf, StrESP8266, MacroIntf, ProjectIntf, SrcEditorIntf,
-  FileUtil;
+  FileUtil, ToolbarIntf;
 
 type
   TEraseFlashThread = class(TThread)
@@ -98,6 +98,28 @@ begin
   end;
 
   ShowMessage(noterm);
+end;
+
+function GetBuildUrgency(const Line: string): TMessageLineUrgency;
+var
+  S: string;
+begin
+  S := LowerCase(Trim(Line));
+
+  if Pos('fatal:', S) = 1 then
+    Result := mluFatal
+  else if Pos('error:', S) = 1 then
+    Result := mluError
+  else if Pos('Fehler:', S) = 1 then
+    Result := mluError
+  else if Pos('warning:', S) = 1 then
+    Result := mluWarning
+  else if Pos('hint:', S) = 1 then
+    Result := mluHint
+  else if Pos('note:', S) = 1 then
+    Result := mluNote
+  else
+    Result := mluImportant;
 end;
 
 
@@ -700,15 +722,22 @@ end;
 end;
 
 //xxxxxxxxxxxxxxxxxxxxxxxXXXXxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-
+(*
 //Projekt kompilieren, mit Option -Cn
 function CompileLazarusProject(const ProjectPath: String): Boolean;
 var
-  P: TProcess;
-  LAZDir: String;
-  LazBuildPath: String;
-  ProjectFile: String;
-  SR: TSearchRec;
+  P             : TProcess;
+  LAZDir        : String;
+  LazBuildPath  : String;
+  ProjectFile   : String;
+  SR            : TSearchRec;
+  Buffer        : array[0..4095] of Byte;
+  BytesRead     : Integer;
+  Chunk         : String;
+  Pending       : String;
+  Line          : String;
+  LineBreakPos  : Integer;
+  MsgLine       : TMessageLine;
 begin
   Result := False;
 
@@ -716,7 +745,6 @@ begin
 
   LazBuildPath := IncludeTrailingPathDelimiter(LAZDir) +
     'lazarus' + PathDelim + 'lazbuild';
-
 
   if not FileExists(LazBuildPath) then
   begin
@@ -746,18 +774,562 @@ begin
 
     P.Parameters.Add('--build-all');
     P.Parameters.Add('--opt=-Cn');
+    P.Parameters.Add('--verbose');
     P.Parameters.Add(ProjectFile);
 
     P.CurrentDirectory := ProjectPath;
-    P.Options := [poWaitOnExit];
+
+    // Ausgabe und Fehlerausgabe abfangen
+    P.Options := [poUsePipes, poStderrToOutPut];
 
     P.Execute;
+
+    Pending := '';
+
+    // Ausgabe laufend lesen
+    while P.Running or
+          (P.Output.NumBytesAvailable > 0) do
+    begin
+      BytesRead := P.Output.NumBytesAvailable;
+
+      if BytesRead > 0 then
+      begin
+        if BytesRead > SizeOf(Buffer) then
+          BytesRead := SizeOf(Buffer);
+
+        BytesRead := P.Output.Read(Buffer, BytesRead);
+
+        SetString(Chunk, PAnsiChar(@Buffer[0]), BytesRead);
+
+        // Gelesenen Datenblock an Restpuffer anhängen
+        Pending := Pending + Chunk;
+
+        // Vollständige Zeilen verarbeiten
+        while Pos(#10, Pending) > 0 do
+        begin
+          LineBreakPos := Pos(#10, Pending);
+
+          Line := Copy(Pending, 1, LineBreakPos - 1);
+
+          Delete(Pending, 1, LineBreakPos);
+
+          // CR entfernen
+          if (Length(Line) > 0) and
+             (Line[Length(Line)] = #13) then
+            Delete(Line, Length(Line), 1);
+
+          // Ausgabe im Lazarus-Nachrichtenfenster
+          if Line <> '' then
+           begin
+            MsgLine := IDEMessagesWindow.AddCustomMessage(GetBuildUrgency(Line),Line);
+            IDEMessagesWindow.SelectMsgLine(MsgLine);
+           end;
+        end;
+      end
+      else
+        Sleep(10);
+    end;
+
+    // Letzte Zeile ohne abschließendes Enter ausgeben
+    if Pending <> '' then
+    begin
+      Line := Pending;
+
+      if (Length(Line) > 0) and
+         (Line[Length(Line)] = #13) then
+        Delete(Line, Length(Line), 1);
+
+      if Line <> '' then
+        begin
+         MsgLine := IDEMessagesWindow.AddCustomMessage(GetBuildUrgency(Line),Line);
+         IDEMessagesWindow.SelectMsgLine(MsgLine);
+        end;
+    end;
 
     Result := P.ExitStatus = 0;
 
   finally
     P.Free;
   end;
+ IDEMessagesWindow.SelectMsgLine(nil);
+end;   *)
+
+
+//Projekt kompilieren, mit Option -Cn
+function CompileLazarusProject(const ProjectPath: String): Boolean;
+var
+  P             : TProcess;
+  LAZDir        : String;
+  LazBuildPath  : String;
+  ProjectFile   : String;
+  SR            : TSearchRec;
+  Buffer        : array[0..4095] of Byte;
+  BytesRead     : Integer;
+  Chunk         : String;
+  Pending       : String;
+  Line          : String;
+  LineBreakPos  : Integer;
+  MsgLine       : TMessageLine;
+  Path        : string;
+  i           : Integer;
+
+  procedure AddMessage(const ALine: string);
+  begin
+    if ALine = '' then
+      Exit;
+
+    MsgLine := IDEMessagesWindow.AddCustomMessage(
+      GetBuildUrgency(ALine), ALine);
+
+    IDEMessagesWindow.SelectMsgLine(MsgLine);
+    Application.ProcessMessages;
+  end;
+
+begin
+  Result := False;
+
+  LAZDir := GetEnvironmentVariable('LAZ_DIR');
+
+  LazBuildPath := IncludeTrailingPathDelimiter(LAZDir) +
+    'lazarus' + PathDelim + 'lazbuild';
+
+  if not FileExists(LazBuildPath) then
+  begin
+    ShowMessage(lazbuild + LazBuildPath);
+    Exit;
+  end;
+
+  // Lazarus-Projektdatei suchen
+  if FindFirst(ProjectPath + '*.lpi', faAnyFile, SR) = 0 then
+  try
+    ProjectFile := ProjectPath + SR.Name;
+  finally
+    FindClose(SR);
+  end
+  else
+  begin
+    ShowMessage(nolazpro);
+    Exit;
+  end;
+
+  P := TProcess.Create(nil);
+  try
+    P.Executable := LazBuildPath;
+
+    P.Parameters.Add('--pcp=' + LAZDir +
+      '/config_lazarus');
+
+    P.Parameters.Add('--build-all');
+    P.Parameters.Add('--opt=-Cn');
+    P.Parameters.Add('--verbose');
+    P.Parameters.Add(ProjectFile);
+
+    P.CurrentDirectory := ProjectPath;
+
+    // Ausgabe und Fehlerausgabe abfangen
+    P.Options := [poUsePipes, poStderrToOutPut];
+
+    P.Execute;
+
+    Pending := '';
+
+   // Laufende Ausgabe lesen
+    while P.Running or (P.Output.NumBytesAvailable > 0) do
+    begin
+      BytesRead := P.Output.NumBytesAvailable;
+
+      if BytesRead > 0 then
+      begin
+        if BytesRead > SizeOf(Buffer) then
+          BytesRead := SizeOf(Buffer);
+
+        BytesRead := P.Output.Read(Buffer, BytesRead);
+
+        for i := 0 to BytesRead - 1 do
+        begin
+          case Buffer[i] of
+
+            10: // LF
+            begin
+              AddMessage(Pending);
+              Pending := '';
+            end;
+
+            13: // CR: Fortschrittszeile
+            begin
+              AddMessage(Pending);
+              Pending := '';
+            end;
+
+          else
+            Pending := Pending + Chr(Buffer[i]);
+
+          end;
+        end;
+      end
+      else
+        Sleep(10);
+
+      Application.ProcessMessages;
+    end;
+
+    // Letzte Zeile ohne Zeilenumbruch ausgeben
+    if Pending <> '' then
+      AddMessage(Pending);
+
+    P.WaitOnExit;
+    Result := P.ExitStatus = 0;
+
+    if P.ExitStatus <> 0 then  AddMessage(comperr + IntToStr(P.ExitStatus));
+
+  finally
+    P.Free;
+  end;
+
+  IDEMessagesWindow.SelectMsgLine(nil);
+end;
+
+procedure OnlyCompile(Sender: TObject);
+var
+  ProjectPath : string;
+  MsgLine     : TMessageLine;
+begin
+  // Nachrichtenfenster aktivieren und nach vorne holen
+ IDEMessagesWindow.Clear;
+ IDEWindowCreators.ShowForm(IDEMessagesWindow, True);
+
+ // Projektverzeichnis ermitteln
+  ProjectPath := GetProjectPath;
+ // Pascal-Projekt mit FPC kompilieren
+ if not CompileLazarusProject(ProjectPath) then
+  begin
+   MsgLine := IDEMessagesWindow.AddCustomMessage(mluError, comperr);
+   Exit;
+  end
+ else MsgLine := IDEMessagesWindow.AddCustomMessage(mluImportant,compsuc);
+ IDEMessagesWindow.SelectMsgLine(MsgLine);
+ IDEMessagesWindow.SelectMsgLine(nil);
+end;
+
+procedure Flash(Sender: TObject);
+var
+  BashPath    : string;
+  LAZDir      : string;
+  ProjectPath : string;
+  P           : TProcess;
+  Buffer      : array[0..4095] of Byte;
+  BytesRead   : Integer;
+  i           : Integer;
+  //Line        : string;
+  Pending     : string;
+  MsgLine     : TMessageLine;
+
+  procedure AddMessage(const ALine: string);
+  begin
+    if ALine = '' then
+      Exit;
+
+    MsgLine := IDEMessagesWindow.AddCustomMessage(
+      GetBuildUrgency(ALine), ALine);
+
+    IDEMessagesWindow.SelectMsgLine(MsgLine);
+    Application.ProcessMessages;
+  end;
+
+begin
+// Nachrichtenfenster aktivieren und nach vorne holen
+ IDEMessagesWindow.Clear;
+ IDEWindowCreators.ShowForm(IDEMessagesWindow, True);
+
+  LAZDir := GetEnvironmentVariable('LAZ_DIR');
+
+  BashPath := IncludeTrailingPathDelimiter(LAZDir) +
+    'cross' + PathDelim +
+    'defaults' + PathDelim +
+    'flashcommand.sh';
+
+  // Projektverzeichnis ermitteln
+  ProjectPath := GetProjectPath;
+
+  P := TProcess.Create(nil);
+  try
+    P.Executable := '/bin/bash';
+    P.Parameters.Add(BashPath);
+    P.Parameters.Add(ProjectPath);
+
+    P.Options := [poUsePipes, poStderrToOutPut];
+    P.Execute;
+
+    Pending := '';
+
+    // Laufende Ausgabe lesen
+    while P.Running or (P.Output.NumBytesAvailable > 0) do
+    begin
+      BytesRead := P.Output.NumBytesAvailable;
+
+      if BytesRead > 0 then
+      begin
+        if BytesRead > SizeOf(Buffer) then
+          BytesRead := SizeOf(Buffer);
+
+        BytesRead := P.Output.Read(Buffer, BytesRead);
+
+        for i := 0 to BytesRead - 1 do
+        begin
+          case Buffer[i] of
+
+            10: // LF
+            begin
+              AddMessage(Pending);
+              Pending := '';
+            end;
+
+            13: // CR: Fortschrittszeile
+            begin
+              AddMessage(Pending);
+              Pending := '';
+            end;
+
+          else
+            Pending := Pending + Chr(Buffer[i]);
+
+          end;
+        end;
+      end
+      else
+        Sleep(10);
+
+      Application.ProcessMessages;
+    end;
+
+    // Letzte Zeile ohne Zeilenumbruch ausgeben
+    if Pending <> '' then
+      AddMessage(Pending);
+
+    P.WaitOnExit;
+
+    if P.ExitStatus <> 0 then
+      AddMessage(flasherr +
+      IntToStr(P.ExitStatus));
+
+  finally
+    P.Free;
+  end;
+
+  IDEMessagesWindow.SelectMsgLine(nil);
+end;
+
+procedure Template(Sender: TObject);
+begin
+  LazarusIDE.DoNewProject(
+    ProjectDescriptors.FindByName('SimpleESP8266Project')
+  );
+end;
+
+procedure Clean(Sender: TObject);
+var
+  Path        : string;
+  LAZDir      : string;
+  ProjectPath : string;
+  P           : TProcess;
+  Buffer      : array[0..4095] of Byte;
+  BytesRead   : Integer;
+  i           : Integer;
+  Pending     : string;
+  MsgLine     : TMessageLine;
+
+  procedure AddMessage(const ALine: string);
+  begin
+    if ALine = '' then
+      Exit;
+
+    MsgLine := IDEMessagesWindow.AddCustomMessage(
+      GetBuildUrgency(ALine), ALine);
+
+    IDEMessagesWindow.SelectMsgLine(MsgLine);
+    Application.ProcessMessages;
+  end;
+
+begin
+// Nachrichtenfenster aktivieren und nach vorne holen
+  IDEMessagesWindow.Clear;
+  IDEWindowCreators.ShowForm(IDEMessagesWindow, True);
+
+  LAZDir := GetEnvironmentVariable('LAZ_DIR');
+
+  Path := LAZDir + '/venv/bin/python';
+  ProjectPath := GetProjectPath;
+
+  P := TProcess.Create(nil);
+ try
+  P.Executable := Path;
+  P.Parameters.Add(LAZDir + '/ESP8266_RTOS_SDK/tools/idf.py');
+  P.Parameters.Add('-C');
+  P.Parameters.Add(ProjectPath+'/espconfig');
+  P.Parameters.Add('-v');
+  P.Parameters.Add('clean');
+
+  P.Options := [poUsePipes, poStderrToOutPut];
+  P.Execute;
+
+    Pending := '';
+
+    // Laufende Ausgabe lesen
+    while P.Running or (P.Output.NumBytesAvailable > 0) do
+    begin
+      BytesRead := P.Output.NumBytesAvailable;
+
+      if BytesRead > 0 then
+      begin
+        if BytesRead > SizeOf(Buffer) then
+          BytesRead := SizeOf(Buffer);
+
+        BytesRead := P.Output.Read(Buffer, BytesRead);
+
+        for i := 0 to BytesRead - 1 do
+        begin
+          case Buffer[i] of
+
+            10: // LF
+            begin
+              AddMessage(Pending);
+              Pending := '';
+            end;
+
+            13: // CR: Fortschrittszeile
+            begin
+              AddMessage(Pending);
+              Pending := '';
+            end;
+
+          else
+            Pending := Pending + Chr(Buffer[i]);
+
+          end;
+        end;
+      end
+      else
+        Sleep(10);
+
+      Application.ProcessMessages;
+    end;
+
+    // Letzte Zeile ohne Zeilenumbruch ausgeben
+    if Pending <> '' then
+      AddMessage(Pending);
+
+    P.WaitOnExit;
+
+    if P.ExitStatus <> 0 then  AddMessage(cleanerr + IntToStr(P.ExitStatus));
+    if P.ExitStatus = 0 then  AddMessage(cleansuc + IntToStr(P.ExitStatus));
+  finally
+    P.Free;
+  end;
+
+  IDEMessagesWindow.SelectMsgLine(nil);
+end;
+
+procedure FullClean(Sender: TObject);
+var
+  Path        : string;
+  LAZDir      : string;
+  ProjectPath : string;
+  P           : TProcess;
+  Buffer      : array[0..4095] of Byte;
+  BytesRead   : Integer;
+  i           : Integer;
+  Pending     : string;
+  MsgLine     : TMessageLine;
+
+  procedure AddMessage(const ALine: string);
+  begin
+    if ALine = '' then
+      Exit;
+
+    MsgLine := IDEMessagesWindow.AddCustomMessage(
+      GetBuildUrgency(ALine), ALine);
+
+    IDEMessagesWindow.SelectMsgLine(MsgLine);
+    Application.ProcessMessages;
+  end;
+
+begin
+ // Nachrichtenfenster aktivieren und nach vorne holen
+  IDEMessagesWindow.Clear;
+  IDEWindowCreators.ShowForm(IDEMessagesWindow, True);
+
+  LAZDir := GetEnvironmentVariable('LAZ_DIR');
+
+  Path := LAZDir + '/venv/bin/python';
+  ProjectPath := GetProjectPath;
+
+  P := TProcess.Create(nil);
+ try
+  P.Executable := Path;
+  P.Parameters.Add(LAZDir + '/ESP8266_RTOS_SDK/tools/idf.py');
+  P.Parameters.Add('-C');
+  P.Parameters.Add(ProjectPath+'/espconfig');
+  P.Parameters.Add('-v');
+  P.Parameters.Add('fullclean');
+
+  P.Options := [poUsePipes, poStderrToOutPut];
+  P.Execute;
+
+    Pending := '';
+
+    // Laufende Ausgabe lesen
+    while P.Running or (P.Output.NumBytesAvailable > 0) do
+    begin
+      BytesRead := P.Output.NumBytesAvailable;
+
+      if BytesRead > 0 then
+      begin
+        if BytesRead > SizeOf(Buffer) then
+          BytesRead := SizeOf(Buffer);
+
+        BytesRead := P.Output.Read(Buffer, BytesRead);
+
+        for i := 0 to BytesRead - 1 do
+        begin
+          case Buffer[i] of
+
+            10: // LF
+            begin
+              AddMessage(Pending);
+              Pending := '';
+            end;
+
+            13: // CR: Fortschrittszeile
+            begin
+              AddMessage(Pending);
+              Pending := '';
+            end;
+
+          else
+            Pending := Pending + Chr(Buffer[i]);
+
+          end;
+        end;
+      end
+      else
+        Sleep(10);
+
+      Application.ProcessMessages;
+    end;
+
+    // Letzte Zeile ohne Zeilenumbruch ausgeben
+    if Pending <> '' then
+      AddMessage(Pending);
+
+    P.WaitOnExit;
+
+    if P.ExitStatus <> 0 then  AddMessage(fullcleanerr + IntToStr(P.ExitStatus));
+    if P.ExitStatus = 0 then  AddMessage(fullcleansuc + IntToStr(P.ExitStatus));
+  finally
+    P.Free;
+  end;
+
+  IDEMessagesWindow.SelectMsgLine(nil);
 end;
 
 function FindPPU(const UnitName: string): string;
@@ -1280,9 +1852,29 @@ end;
 
 //XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 procedure Register;
-var Key         : TIDEShortCut;
-    Cat         : TIDECommandCategory;
-    CmdMyTool   : TIDECommand;
+var
+  Key           : TIDEShortCut;
+  Cat           : TIDECommandCategory;
+  BtnCat        : TIDEToolButtonCategory;
+  CmdMyTool     : TIDECommand;
+  CmdEraseChip  : TIDECommand;
+  BtnEraseChip  : TIDEButtonCommand;
+  CmdReadChip   : TIDECommand;
+  BtnReadChip   : TIDEButtonCommand;
+  CmdSDK        : TIDECommand;
+  BtnSDK        : TIDEButtonCommand;
+  CmdIDFBuild   : TIDECommand;
+  BtnIDFBuild   : TIDEButtonCommand;
+  CmdBuild      : TIDECommand;
+  BtnBuild      : TIDEButtonCommand;
+  CmdFlash      : TIDECommand;
+  BtnFlash      : TIDEButtonCommand;
+  CmdTemplate   : TIDECommand;
+  BtnTemplate   : TIDEButtonCommand;
+  CmdClean      : TIDECommand;
+  BtnClean      : TIDEButtonCommand;
+  CmdFullClean  : TIDECommand;
+  BtnFullClean  : TIDEButtonCommand;
 
 begin
   {$R image.res}
@@ -1293,26 +1885,93 @@ begin
 
   IDEWindowCreators.Add('UartMonitorForm',@CreateUartMonitorForm,nil,'100','100','1100','500');
 
-  //Chip lesen
-  RegisterIDEMenuCommand(itmESP8266,mnuReadChip,mnuReadChip, nil,@OnCmdReadClick, nil,'ID_16');
+  Cat := IDECommandList.FindCategoryByName('ESP8266');
+  if Cat = nil then
+  Cat := IDECommandList.CreateCategory(
+    nil,
+    'ESP8266',
+    'ESP8266 Tools',
+    IDECmdScopeSrcEditOnly
+  );
+
   //Chip löschen
+  CmdEraseChip := RegisterIDECommand(Cat, mnuEraseChip, mnuEraseChip,CleanIDEShortCut,CleanIDEShortCut,nil, @OnCmdEraseClick);
   RegisterIDEMenuCommand(itmESP8266,mnuEraseChip,mnuEraseChip, nil,@OnCmdEraseClick, nil,'Erase_16');
 
-  //SDK Config erzeugen
-  RegisterIDEMenuCommand(itmESP8266,mnuSDKConf,mnuSDKConf, nil,@OnCmdSDKClick, nil,'SDK_16');
+  //Chip lesen
+  CmdReadChip := RegisterIDECommand(Cat, mnuReadChip, mnuReadChip,CleanIDEShortCut,CleanIDEShortCut,nil, @OnCmdReadClick);
+  RegisterIDEMenuCommand(itmESP8266,mnuReadChip,mnuReadChip, nil,@OnCmdReadClick, nil,'ID_16');
 
-  //Libraries erzeugen
-  RegisterIDEMenuCommand(itmESP8266,mnuBuild,mnuBuild, nil,@OnCmdBuildClick, nil,'build_16');
+  //SDK Config erzeugen
+  CmdSDK := RegisterIDECommand(Cat, mnuSDKConf, mnuSDKConf,CleanIDEShortCut,CleanIDEShortCut,nil, @OnCmdSDKClick);
+  RegisterIDEMenuCommand(itmESP8266,mnuSDKConf,mnuSDKConf, nil,@OnCmdSDKClick, nil,'SDK1_16');
+
+  //IDF Build erzeugen
+  CmdIDFBuild := RegisterIDECommand(Cat, mnuidfBuild, mnuidfBuild,CleanIDEShortCut,CleanIDEShortCut,nil, @OnCmdBuildClick);
+  RegisterIDEMenuCommand(itmESP8266,mnuidfBuild,mnuidfBuild, nil,@OnCmdBuildClick, nil,'idfbuild_16');
+
+  //Nur kompilieren
+  CmdBuild := RegisterIDECommand(Cat, mnuBuild, mnuBuild,CleanIDEShortCut,CleanIDEShortCut,nil, @OnlyCompile);
+  RegisterIDEMenuCommand(itmESP8266,mnuBuild,mnuBuild, nil,@OnlyCompile, nil,'build_16');
+
+  //Flashen
+  CmdFlash := RegisterIDECommand(Cat, mnuflash, mnuflash,CleanIDEShortCut,CleanIDEShortCut,nil, @Flash);
+  RegisterIDEMenuCommand(itmESP8266,mnuflash,mnuflash, nil,@Flash, nil,'Flash_16');
+
+  //idf.py clean
+  CmdClean := RegisterIDECommand(Cat, mnuclean, mnuclean,CleanIDEShortCut,CleanIDEShortCut,nil, @Clean);
+  RegisterIDEMenuCommand(itmESP8266,mnuclean,mnuclean, nil,@Clean, nil,'Clean_16');
+
+  //idf.py fullclean
+  CmdFullClean := RegisterIDECommand(Cat, mnufullclean, mnufullclean,CleanIDEShortCut,CleanIDEShortCut,nil, @FullClean);
+  RegisterIDEMenuCommand(itmESP8266,mnufullclean,mnufullclean, nil,@FullClean, nil,'FullClean_16');
+
+
+  //Vorlage öffnen
+  CmdTemplate := RegisterIDECommand(Cat, mnutemplate, mnutemplate,CleanIDEShortCut,CleanIDEShortCut,nil, @Template);
+  RegisterIDEMenuCommand(itmESP8266,mnutemplate,mnutemplate, nil,@Template, nil,'New_16');
 
   //UartMonitor-Erzeugt den Menüeintrag mit Shortcut:
   Key := IDEShortCut(VK_M,[ssShift,ssAlt],VK_UNKNOWN,[]);
-  Cat := IDECommandList.FindIDECommand(ecFind).Category;
+  //Cat := IDECommandList.FindIDECommand(ecFind).Category;
   CmdMyTool := RegisterIDECommand(Cat,mnuShowUartMonitor,mnuShowUartMonitor, Key, nil,@OnCmdUartMonitorClick);
   Cmd := RegisterIDEMenuCommand(itmESP8266,mnuShowUartMonitor,mnuShowUartMonitor, nil, nil, CmdMyTool,'Window_16');
 
   //Ohne Shortcut
   //RegisterIDEMenuCommand(itmCustomTools, mnuShowUartMonitor,mnuShowUartMonitor,nil,@OnCmdClick,nil);
 
+ //xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx---Ab hier IDE-Coolbar---xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+  BtnCat := RegisterIDEButtonCategory('ESP8266','ESP8266 Tools');
+
+ // Befehle zur Coolbar hinzufügen
+  //Erase Chip
+  BtnEraseChip := RegisterIDEButtonCommand(BtnCat, mnuEraseChip, CmdEraseChip);
+  BtnEraseChip.ResourceName:= 'Erase_16';
+  //Read Chip
+  BtnReadChip := RegisterIDEButtonCommand(BtnCat, mnuReadChip, CmdReadChip);
+  BtnReadChip.ResourceName:= 'ID_16';
+  //SDK Menuconfig
+  BtnSDK := RegisterIDEButtonCommand(BtnCat, mnuSDKConf, CmdSDK);
+  BtnSDK.ResourceName:= 'SDK1_16';
+  //IDF Build
+  BtnIDFBuild := RegisterIDEButtonCommand(BtnCat, mnuidfBuild, CmdIDFBuild);
+  BtnIDFBuild.ResourceName:= 'idfbuild_16';
+  //Nur kompilieren
+  BtnBuild := RegisterIDEButtonCommand(BtnCat, mnubuild, CmdBuild);
+  BtnBuild.ResourceName:= 'build_16';
+  //Flashen
+  BtnFlash := RegisterIDEButtonCommand(BtnCat, mnuflash, CmdFlash);
+  BtnFlash.ResourceName:= 'Flash_16';
+  //Clean
+  BtnClean := RegisterIDEButtonCommand(BtnCat, mnuclean, CmdClean);
+  BtnClean.ResourceName:= 'Clean_16';
+  //FullClean
+  BtnFullClean := RegisterIDEButtonCommand(BtnCat, mnufullclean, CmdFullClean);
+  BtnFullClean.ResourceName:= 'FullClean_16';
+  //Vorlage
+  BtnTemplate := RegisterIDEButtonCommand(BtnCat, mnutemplate, CmdTemplate);
+  BtnTemplate.ResourceName:= 'New_16';
 end;
 
 
