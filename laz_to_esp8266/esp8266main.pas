@@ -24,7 +24,7 @@ interface
 
 uses
   Classes, SysUtils, IDEWindowIntf, MenuIntf, IDECommands, Forms, LCLType,
-  Dialogs, Graphics, uartmonitor_frame, Process, IDEMsgIntf, IDEExternToolIntf,
+  Dialogs, Graphics, uartmonitor_frame, OI_frame, Process, IDEMsgIntf, IDEExternToolIntf,
   LazIDEIntf, StrESP8266, MacroIntf, ProjectIntf, SrcEditorIntf,
   FileUtil, ToolbarIntf;
 
@@ -57,11 +57,27 @@ type
    constructor CreateNew(AOwner: TComponent; Num: Integer = 0); override;
    destructor  Destroy; override;
   end;
+
+type
+
+  { TMyInspektorForm }
+
+  TMyInspektorForm = class (TCustomForm)
+  private
+
+  public
+   OIFrame : TOIFrame;
+   constructor CreateNew(AOwner: TComponent; Num: Integer = 0); override;
+   destructor  Destroy; override;
+  end;
+
 procedure Register;
 
 
 var UartMonitorForm    : TMyUartMonitorForm = nil;
+    InspektorForm      : TMyInspektorForm = nil;
     Cmd                : TIDEMenuCommand  = nil;
+    CmdI               : TIDEMenuCommand  = nil;
     CmdMessageComposer : TIDECommand;
     itmESP8266         : TIDEMenuSection;
     DefaultTerminal    : string;
@@ -163,6 +179,59 @@ begin
 end;
 
 //xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+
+
+//XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+
+{ TMyIspektorForm }
+constructor TMyInspektorForm.CreateNew(AOwner: TComponent; Num: Integer);
+begin
+  inherited CreateNew(AOwner, Num);
+  Name := 'InspektorForm';
+  Caption := 'ESP8266 Inspektor';
+  SetBounds(100,100,1000,400);
+  Color := clDefault;
+
+  OIFrame := TOIFrame.Create(self);
+  OIFrame.Parent := self;
+end;
+
+destructor TMyInspektorForm.Destroy;
+begin
+
+  inherited Destroy;
+end;
+
+procedure CreateInspektorForm (Sender: TObject; aFormName: string; var AForm: TCustomForm; DoDisableAutoSizing: boolean);
+begin
+ if CompareText(aFormName,'InspektorForm')<>0 then exit;
+
+ IDEWindowCreators.CreateForm(InspektorForm ,TMyInspektorForm,DoDisableAutosizing,Application);
+
+ AForm:=InspektorForm;
+end;
+
+//Öffnet den InspektorForm
+procedure OnCmdInspektorClick(Sender: TObject);
+begin
+ IDEWindowCreators.ShowForm(InspektorForm.Name,true);
+end;
+
+//xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 function ProjectHasUnsavedChanges: Boolean;
 var
@@ -1857,6 +1926,7 @@ var
   Cat           : TIDECommandCategory;
   BtnCat        : TIDEToolButtonCategory;
   CmdMyTool     : TIDECommand;
+  CMDInspektor  : TIDECommand;
   CmdEraseChip  : TIDECommand;
   BtnEraseChip  : TIDEButtonCommand;
   CmdReadChip   : TIDECommand;
@@ -1882,8 +1952,10 @@ begin
   itmESP8266 := RegisterIDESubMenu(mnuMain,mnuESP8266,mnuESP8266);
 
   UartMonitorForm := TMyUartMonitorForm.CreateNew(Application,0);
-
   IDEWindowCreators.Add('UartMonitorForm',@CreateUartMonitorForm,nil,'100','100','1100','500');
+
+  InspektorForm  := TMyInspektorForm.CreateNew(Application,0);
+  IDEWindowCreators.Add('InspektorForm',@CreateInspektorForm ,nil,'100','100','1100','500');
 
   Cat := IDECommandList.FindCategoryByName('ESP8266');
   if Cat = nil then
@@ -1937,6 +2009,10 @@ begin
   CmdMyTool := RegisterIDECommand(Cat,mnuShowUartMonitor,mnuShowUartMonitor, Key, nil,@OnCmdUartMonitorClick);
   Cmd := RegisterIDEMenuCommand(itmESP8266,mnuShowUartMonitor,mnuShowUartMonitor, nil, nil, CmdMyTool,'Window_16');
 
+  CMDInspektor := RegisterIDECommand(Cat,mnuShowInspektor,mnuShowInspektor, CleanIDEShortCut,CleanIDEShortCut, nil,@OnCmdInspektorClick);
+  CmdI := RegisterIDEMenuCommand(itmESP8266,mnuShowInspektor,mnuShowInspektor, nil, nil, CmdInspektor,'OI_16');
+
+
   //Ohne Shortcut
   //RegisterIDEMenuCommand(itmCustomTools, mnuShowUartMonitor,mnuShowUartMonitor,nil,@OnCmdClick,nil);
 
@@ -1973,7 +2049,6 @@ begin
   BtnTemplate := RegisterIDEButtonCommand(BtnCat, mnutemplate, CmdTemplate);
   BtnTemplate.ResourceName:= 'New_16';
 end;
-
 
 
 

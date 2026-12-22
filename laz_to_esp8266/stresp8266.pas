@@ -10,6 +10,7 @@ uses
 resourcestring
   mnuESP8266         = 'ESP8266';
   mnuShowUartMonitor = 'UART-Monitor';
+  mnuShowInspektor   = 'ESP8266 Inspektor';
   mnuReadChip        = 'Read Chip-ID';
   mnuEraseChip       = 'Erase Chip';
   mnuSDKConf         = 'Create SDKConfig using menuconfig';

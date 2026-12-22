@@ -115,6 +115,10 @@ msgstr ""
 msgid "Create SDKConfig using menuconfig"
 msgstr ""
 
+#: stresp8266.mnushowinspektor
+msgid "ESP8266 Inspektor"
+msgstr ""
+
 #: stresp8266.mnushowuartmonitor
 msgid "UART-Monitor"
 msgstr ""
