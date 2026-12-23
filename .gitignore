@@ -15,6 +15,13 @@ Win_64
 Linux_64_Default
 verworfen
 doto.txt
+espconfig
+lib
+*.env
+kconfig*
+ldgen_libraries
+*.res
+sdk*
 
 
 
