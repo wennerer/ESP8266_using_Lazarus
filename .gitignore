@@ -19,9 +19,11 @@ espconfig
 lib
 *.env
 kconfig*
+Kconfig*
 ldgen_libraries
 *.res
 sdk*
+
 
 
 
