@@ -19,7 +19,7 @@ fi
 
 Project_Path="$1"
 Project_Path="${Project_Path%/*}"
-LAZ_DIR="$HOME/Programme/ESP8266_using_Lazarus"
+LAZ_DIR="$3"
 IDF_PATH="$LAZ_DIR/ESP8266_RTOS_SDK"
 
 export IDF_PATH

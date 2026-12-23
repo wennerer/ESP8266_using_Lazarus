@@ -468,7 +468,11 @@ var
   BuildScript  : String;
   ScriptFile   : String;
   SL           : TStringList;
+  Started      : Boolean;
 begin
+  Started := False;
+  RC := 0;
+
   // Projektverzeichnis ermitteln
   ProjectPath := GetProjectPath;
 
@@ -491,11 +495,10 @@ begin
 
   // Terminal ermitteln
   if DefaultTerminal = '' then
-   begin
-    showmessage(noterm);
+  begin
+    ShowMessage(noterm);
     Exit;
-   end;
-
+  end;
 
   TerminalName := LowerCase(ExtractFileName(DefaultTerminal));
 
@@ -524,12 +527,12 @@ begin
 
   P := TProcess.Create(nil);
   try
-    P.Executable := DefaultTerminal;
-
     P.CurrentDirectory :=
       IncludeTrailingPathDelimiter(ProjectPath) + 'espconfig';
 
-   // Terminalabhängige Parameter
+    P.Executable := DefaultTerminal;
+
+    // XFCE Terminal
     if (Pos('xfce4-terminal', TerminalName) > 0) or
        (Pos('x-terminal-emulator', TerminalName) > 0) then
     begin
@@ -546,8 +549,9 @@ begin
 
       P.Parameters.Add('--disable-server');
       P.Parameters.Add('--command=bash .menuconfig.sh');
-
     end
+
+    // GNOME Terminal
     else if Pos('gnome-terminal', TerminalName) > 0 then
     begin
       P.Parameters.Add('--title=ESP8266 Menuconfig');
@@ -557,24 +561,26 @@ begin
       P.Parameters.Add('-c');
       P.Parameters.Add(BuildScript);
 
-   // Terminal unabhängig von Lazarus starten
+      // Terminal starten
       P.Options := [];
       P.Execute;
-
-      // Kurz warten bis das Fenster existiert
-      Sleep(1000);
+      Started := True;
 
       // Fenster nach vorne holen
-      P.Free;
-      P := TProcess.Create(nil);
-      P.Executable := '/usr/bin/wmctrl';
-      P.Parameters.Add('-a');
-      P.Parameters.Add('ESP8266 Menuconfig');
-      P.Execute;
+      Sleep(1000);
 
-
-
+      with TProcess.Create(nil) do
+      try
+        Executable := '/usr/bin/wmctrl';
+        Parameters.Add('-a');
+        Parameters.Add('ESP8266 Menuconfig');
+        Execute;
+      finally
+        Free;
+      end;
     end
+
+    // KDE Konsole
     else if Pos('konsole', TerminalName) > 0 then
     begin
       P.Parameters.Add('--separate');
@@ -583,15 +589,28 @@ begin
       P.Parameters.Add('-c');
       P.Parameters.Add(BuildScript);
     end
+
     else
     begin
       ShowMessage(unterm + TerminalName);
       Exit;
     end;
 
-    // Terminal starten und auf Beendigung warten
-    P.Options := [poWaitOnExit];
-    P.Execute;
+    // Gemeinsamer Start für XFCE und KDE
+    if not Started then
+    begin
+      P.Options := [poWaitOnExit];
+      P.Execute;
+    end
+    else
+    begin
+      // GNOME: auf laufendes Terminal warten
+      while P.Running do
+      begin
+        Application.ProcessMessages;
+        Sleep(100);
+      end;
+    end;
 
     RC := P.ExitStatus;
 
@@ -810,138 +829,6 @@ end;
 end;
 
 //xxxxxxxxxxxxxxxxxxxxxxxXXXXxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-(*
-//Projekt kompilieren, mit Option -Cn
-function CompileLazarusProject(const ProjectPath: String): Boolean;
-var
-  P             : TProcess;
-  LAZDir        : String;
-  LazBuildPath  : String;
-  ProjectFile   : String;
-  SR            : TSearchRec;
-  Buffer        : array[0..4095] of Byte;
-  BytesRead     : Integer;
-  Chunk         : String;
-  Pending       : String;
-  Line          : String;
-  LineBreakPos  : Integer;
-  MsgLine       : TMessageLine;
-begin
-  Result := False;
-
-  LAZDir := GetEnvironmentVariable('LAZ_DIR');
-
-  LazBuildPath := IncludeTrailingPathDelimiter(LAZDir) +
-    'lazarus' + PathDelim + 'lazbuild';
-
-  if not FileExists(LazBuildPath) then
-  begin
-    ShowMessage(lazbuild + LazBuildPath);
-    Exit;
-  end;
-
-  // Lazarus-Projektdatei suchen
-  if FindFirst(ProjectPath + '*.lpi', faAnyFile, SR) = 0 then
-  try
-    ProjectFile := ProjectPath + SR.Name;
-  finally
-    FindClose(SR);
-  end
-  else
-  begin
-    ShowMessage(nolazpro);
-    Exit;
-  end;
-
-  P := TProcess.Create(nil);
-  try
-    P.Executable := LazBuildPath;
-
-    P.Parameters.Add('--pcp=' + LAZDir +
-      '/config_lazarus');
-
-    P.Parameters.Add('--build-all');
-    P.Parameters.Add('--opt=-Cn');
-    P.Parameters.Add('--verbose');
-    P.Parameters.Add(ProjectFile);
-
-    P.CurrentDirectory := ProjectPath;
-
-    // Ausgabe und Fehlerausgabe abfangen
-    P.Options := [poUsePipes, poStderrToOutPut];
-
-    P.Execute;
-
-    Pending := '';
-
-    // Ausgabe laufend lesen
-    while P.Running or
-          (P.Output.NumBytesAvailable > 0) do
-    begin
-      BytesRead := P.Output.NumBytesAvailable;
-
-      if BytesRead > 0 then
-      begin
-        if BytesRead > SizeOf(Buffer) then
-          BytesRead := SizeOf(Buffer);
-
-        BytesRead := P.Output.Read(Buffer, BytesRead);
-
-        SetString(Chunk, PAnsiChar(@Buffer[0]), BytesRead);
-
-        // Gelesenen Datenblock an Restpuffer anhängen
-        Pending := Pending + Chunk;
-
-        // Vollständige Zeilen verarbeiten
-        while Pos(#10, Pending) > 0 do
-        begin
-          LineBreakPos := Pos(#10, Pending);
-
-          Line := Copy(Pending, 1, LineBreakPos - 1);
-
-          Delete(Pending, 1, LineBreakPos);
-
-          // CR entfernen
-          if (Length(Line) > 0) and
-             (Line[Length(Line)] = #13) then
-            Delete(Line, Length(Line), 1);
-
-          // Ausgabe im Lazarus-Nachrichtenfenster
-          if Line <> '' then
-           begin
-            MsgLine := IDEMessagesWindow.AddCustomMessage(GetBuildUrgency(Line),Line);
-            IDEMessagesWindow.SelectMsgLine(MsgLine);
-           end;
-        end;
-      end
-      else
-        Sleep(10);
-    end;
-
-    // Letzte Zeile ohne abschließendes Enter ausgeben
-    if Pending <> '' then
-    begin
-      Line := Pending;
-
-      if (Length(Line) > 0) and
-         (Line[Length(Line)] = #13) then
-        Delete(Line, Length(Line), 1);
-
-      if Line <> '' then
-        begin
-         MsgLine := IDEMessagesWindow.AddCustomMessage(GetBuildUrgency(Line),Line);
-         IDEMessagesWindow.SelectMsgLine(MsgLine);
-        end;
-    end;
-
-    Result := P.ExitStatus = 0;
-
-  finally
-    P.Free;
-  end;
- IDEMessagesWindow.SelectMsgLine(nil);
-end;   *)
-
 
 //Projekt kompilieren, mit Option -Cn
 function CompileLazarusProject(const ProjectPath: String): Boolean;
@@ -1108,7 +995,6 @@ var
   Buffer      : array[0..4095] of Byte;
   BytesRead   : Integer;
   i           : Integer;
-  //Line        : string;
   Pending     : string;
   MsgLine     : TMessageLine;
 
@@ -1144,6 +1030,8 @@ begin
     P.Executable := '/bin/bash';
     P.Parameters.Add(BashPath);
     P.Parameters.Add(ProjectPath);
+    P.Parameters.Add(UartMonitorForm.MainFrame.ComboBox_Port.Text);
+    P.Parameters.Add(ExcludeTrailingPathDelimiter(LAZDir));
 
     P.Options := [poUsePipes, poStderrToOutPut];
     P.Execute;
