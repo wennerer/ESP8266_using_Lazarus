@@ -490,7 +490,6 @@ begin
   end;
 
   // Terminal ermitteln
-  //DefaultTerminal := OpenSystemTerminal;
   if DefaultTerminal = '' then
    begin
     showmessage(noterm);
@@ -551,11 +550,30 @@ begin
     end
     else if Pos('gnome-terminal', TerminalName) > 0 then
     begin
+      P.Parameters.Add('--title=ESP8266 Menuconfig');
       P.Parameters.Add('--wait');
       P.Parameters.Add('--');
       P.Parameters.Add('bash');
       P.Parameters.Add('-c');
       P.Parameters.Add(BuildScript);
+
+   // Terminal unabhängig von Lazarus starten
+      P.Options := [];
+      P.Execute;
+
+      // Kurz warten bis das Fenster existiert
+      Sleep(1000);
+
+      // Fenster nach vorne holen
+      P.Free;
+      P := TProcess.Create(nil);
+      P.Executable := '/usr/bin/wmctrl';
+      P.Parameters.Add('-a');
+      P.Parameters.Add('ESP8266 Menuconfig');
+      P.Execute;
+
+
+
     end
     else if Pos('konsole', TerminalName) > 0 then
     begin
@@ -584,7 +602,7 @@ begin
   // Exit-Code auswerten
   if RC <> 0 then
     IDEMessagesWindow.AddCustomMessage(
-      mluError, buildfaild + IntToStr(RC));
+      mluError, sdkconf2 + IntToStr(RC));
 end;
 
 procedure ConvertSDKConfig(const InFileName, OutFileName: string);
@@ -671,6 +689,7 @@ begin
   );
 
  LazarusIDE.DoRevertEditorFile(ProjectFile);
+
 end;
 
 //SDKConfig im Projektverzeichniss finden
