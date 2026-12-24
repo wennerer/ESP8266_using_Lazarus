@@ -5,10 +5,9 @@ covers the installation and programming of an ESP8266 using Lazarus on Linux Min
 
 wget -O installwizard.sh \"https://raw.githubusercontent.com/wennerer/ESP8266_using_Lazarus/main/installwizard/installwizard.sh" 
 
-oder
+or
 
-curl -L -o installwizard.sh \
-"https://raw.githubusercontent.com/wennerer/ESP8266_using_Lazarus/main/installwizard/installwizard.sh"
+curl -L -o installwizard.sh \"https://raw.githubusercontent.com/wennerer/ESP8266_using_Lazarus/main/installwizard/installwizard.sh"
 
 Run the script in the terminal and enter the installation path. The wizard sets up FPC and Lazarus with an Extensa cross-compiler so that you can start programming straight away. In the script’s directory, there is a ReadMe.txt file which specifies which Linux distribution it has been tested on.
 The ‘DemoProjects’ folder contains simple example projects. In the ‘help’ directory, you will find tips on installing the software in VirtualBox and brief descriptions of the demo projects, including guidance on how to use the IDE.
@@ -24,8 +23,7 @@ wget -O installwizard.sh \"https://raw.githubusercontent.com/wennerer/ESP8266_us
 
 oder
 
-curl -L -o installwizard.sh \
-"https://raw.githubusercontent.com/wennerer/ESP8266_using_Lazarus/main/installwizard/installwizard.sh"
+curl -L -o installwizard.sh \"https://raw.githubusercontent.com/wennerer/ESP8266_using_Lazarus/main/installwizard/installwizard.sh"
 
 ausführen. Das Skript im Terminal starten und Installationspfad eingeben. Der Wizard richtet FPC und Lazarus mit einem extensa-crosscompiler ein so das sofort mit dem Programmieren begonnen werden kann. Im Verzeichnis des Skriptes befindet sich eine ReadMe.txt in der steht mit welcher Linux-Distribution er getestet wurde. 
 Im Ordner DemoProjects befinden sich einfache Beispiel-Projekte. Im Verzeichnis help findet man Tipps zur Installation unter VirtualBox und kleine Beschreibungen der Demo-Projekte mit Hinweisen zur Bedienung der IDE.
