@@ -24,6 +24,7 @@ ldgen_libraries
 *.res
 sdk*
 *.odt
+ppas.sh
 
 
 
