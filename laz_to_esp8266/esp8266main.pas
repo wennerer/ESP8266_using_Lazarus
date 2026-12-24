@@ -751,8 +751,16 @@ begin
 
  if ProjectHasUnsavedChanges then
   begin
-   ShowMessage(nosave);
-   exit;
+  // Änderungen aller geöffneten Quelltexteditoren
+  // in den CodeTools-Cache übernehmen
+   LazarusIDE.SaveSourceEditorChangesToCodeCache(nil);
+
+  // Projekt und Quelldateien auf Festplatte speichern
+   if LazarusIDE.DoSaveProject([]) <> 1 then
+    begin
+     showmessage(errsave);
+     Exit;
+    end;
   end;
 
 
@@ -857,7 +865,7 @@ begin
   // Projekt und Quelldateien auf Festplatte speichern
   if LazarusIDE.DoSaveProject([]) <> 1 then
    begin
-    showmessage('Error by Saving');
+    showmessage(errsave);
     Exit;
    end;
 
@@ -1011,7 +1019,6 @@ var
 begin
 // Nachrichtenfenster aktivieren und nach vorne holen
  IDEMessagesWindow.Clear;
-
  IDEWindowCreators.ShowForm(IDEMessagesWindow, True);
 
   LAZDir := GetEnvironmentVariable('LAZ_DIR');
@@ -1090,6 +1097,9 @@ begin
     if P.ExitStatus <> 0 then
       AddMessage(flasherr +
       IntToStr(P.ExitStatus));
+
+    if P.ExitStatus = 512 then
+      AddMessage(patherr);
 
   finally
     P.Free;

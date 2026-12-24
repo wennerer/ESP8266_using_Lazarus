@@ -1,4 +1,3 @@
-
 {This is a part of the package laz_to_esp8266}
 
 unit uartmonitor_frame;
@@ -9,7 +8,8 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, StdCtrls, ExtCtrls, Buttons,
-  Serial, Dialogs;
+  Serial, Dialogs, StrESP8266, ESPReset, BaseUnix, Unix;
+
 
 type
 
@@ -101,115 +101,143 @@ end;
 { Serielle Schnittstelle öffnen und empfangen                }
 { ---------------------------------------------------------- }
 
+
 procedure TMonitorFrame.Button_ReadClick(Sender: TObject);
 var
-  Ch          : Byte;
-  ReadCount   : Integer;
-  Value       : string;
-  //aTime       : QWord;
-  Flags       : TSerialFlags;
-
+  Ch        : Byte;
+  ReadCount : LongInt;
+  Value     : String;
+  Flags     : TSerialFlags;
 begin
-  if SerialOpen then
-    Exit;
+  Configure;
 
-  try
-    Configure;
-  except
-    on E: Exception do
-    begin
-      Memo1.Lines.Add('Fehler bei der Konfiguration: ' + E.Message);
-      Exit;
-    end;
-  end;
-
-  Memo1.Lines.Add('Verbindung wird hergestellt');
-
-  ser := SerOpen(Port);
-
-  {$IFDEF WINDOWS}
-  SerialOpen := ser <> 0;
-  {$ELSE}
-  SerialOpen := ser >= 0;
-  {$ENDIF}
-
-  if not SerialOpen then
-  begin
-    Memo1.Lines.Add('Serielle Schnittstelle konnte nicht geöffnet werden!');
-    Exit;
-  end;
-
-  try
-    Flags := [];
-
-    SerSetParams(ser, baud, bits, parity, stop, Flags);
-
-    if baud = 74880 then
-     begin
-      if not SerSetCustomBaudrate(ser, baud) then
-       ShowMessage('Die Baudrate 74880 konnte nicht eingestellt werden!');
-     end;
-
-    //SerFlushInput(ser);
-
-    Memo1.Lines.Add('Device: ' + Port);
-    Memo1.Lines.Add('Baudrate: ' + IntToStr(baud));
-
-    Memo1.Lines.Add('Verbindung zur seriellen Schnittstelle hergestellt');
-
-    terminate := False;
-    Value := '';
-
-    StartTime := GetTickCount64;
-
-    repeat
-
-      // Ein Byte mit 10 ms Timeout empfangen
-      ReadCount := SerReadTimeout(ser, Ch, 10);
-
-      if ReadCount > 0 then
-      begin
-        if (Ch = 13) or (Ch = 10) then
-         begin
-          if Value <> '' then
-           begin
-            ShowReceived(Value);
-            Value := '';
-           end;
-         end
-         else if Ch <> 27 then
-          Value := Value + Chr(Ch);
-      end
-      else
-      begin
-        // Empfangene Daten ausgeben
-        if Value <> '' then
-         begin
-          ShowReceived(Value);
-          Value := '';
-         end;
-      end;
-
-      Application.ProcessMessages;
-
-    until terminate;
-
-    // Noch vorhandene Daten ausgeben
-    if Value <> '' then
-      ShowReceived(Value);
-
-  except
-    on E: Exception do
-      Memo1.Lines.Add('Serieller Fehler: ' + E.Message);
-  end;
-
-  Memo1.Lines.Add('Serial Port wird geschlossen...');
-
-  SerClose(ser);
+  ser := -1;
   SerialOpen := False;
 
-  Memo1.Lines.Add('Serial Port wurde geschlossen!');
+  // Prüfen, ob der Port existiert
+  if not FileExists(Port) then
+  begin
+    Memo1.Lines.Add(ponofo + Port);
+    Exit;
+  end;
+
+  try
+    // Port öffnen
+    ser := SerOpen(Port);
+
+    if ser < 0 then
+    begin
+      Memo1.Lines.Add(unserpo + Port);
+      Exit;
+    end;
+
+    SerialOpen := True;
+
+    try
+      // Serielle Schnittstelle konfigurieren
+      Flags := [];
+      SerSetParams(ser, baud, bits, parity, stop, Flags);
+
+      if baud = 74880 then
+     begin
+      if not SerSetCustomBaudrate(ser, baud) then
+       ShowMessage(br74 );
+     end;
+
+     //SerFlushInput(ser);
+     if ESP8266HardReset(ser) then
+      Memo1.Lines.Add(resetsucc)
+     else
+      Memo1.Lines.Add(reseterr);
+
+     // Memo1.Lines.Add('Verbindung hergestellt');
+      Memo1.Lines.Add('Device: ' + Port);
+      Memo1.Lines.Add('Baud rate: ' + IntToStr(Baud));
+      Memo1.Lines.Add(succcon);
+
+      terminate := False;
+      Value := '';
+      StartTime := GetTickCount64;
+
+      // Empfangsschleife
+      while not terminate do
+      begin
+        ReadCount := SerReadTimeout(ser, Ch, 10);
+
+        if ReadCount > 0 then
+        begin
+          // CR oder LF: empfangenen Text ausgeben
+          if (Ch = 13) or (Ch = 10) then
+          begin
+            if Value <> '' then
+            begin
+              ShowReceived(Value);
+              Value := '';
+            end;
+          end
+          else
+          begin
+            // ESC ignorieren
+            if Ch <> 27 then
+              Value := Value + Chr(Ch);
+          end;
+        end
+        else if ReadCount = 0 then
+        begin
+          // Timeout: bisher empfangenen Text anzeigen
+          if Value <> '' then
+          begin
+            ShowReceived(Value);
+            Value := '';
+          end;
+        end
+        else
+        begin
+          // Negativer Rückgabewert: Lesefehler
+          Memo1.Lines.Add(errrepo);
+          Memo1.Lines.Add(SysErrorMessage(fpgeterrno));
+          Break;
+        end;
+
+        // USB-Gerät entfernt?
+        if not FileExists(Port) then
+        begin
+          Memo1.Lines.Add(usbre );
+          Memo1.Lines.Add(reend);
+          Break;
+        end;
+
+        Application.ProcessMessages;
+      end;
+
+      // Restlichen Empfang ausgeben
+      if Value <> '' then
+        ShowReceived(Value);
+
+    except
+      on E: Exception do
+      begin
+        Memo1.Lines.Add(errmon);
+        Memo1.Lines.Add(E.Message);
+      end;
+    end;
+
+  finally
+    // Port immer schließen
+    if ser >= 0 then
+    begin
+      Memo1.Lines.Add(serclo);
+
+      SerClose(ser);
+
+      ser := -1;
+      SerialOpen := False;
+
+      Memo1.Lines.Add(pocl);
+    end;
+  end;
 end;
+
 
 { ---------------------------------------------------------- }
 { Empfangene Daten ausgeben                                  }
@@ -239,7 +267,7 @@ var
 begin
   if not SerialOpen then
   begin
-    Memo1.Lines.Add('Keine serielle Verbindung!');
+    Memo1.Lines.Add(noser);
     Exit;
   end;
 
@@ -250,7 +278,7 @@ begin
     Written := SerWrite(ser, Value[1], Length(Value));
 
     if Written <> Length(Value) then
-      Memo1.Lines.Add('Fehler beim Senden der Daten');
+      Memo1.Lines.Add(errdat);
   end;
 end;
 
@@ -262,6 +290,7 @@ procedure TMonitorFrame.Button_StopClick(Sender: TObject);
 begin
   terminate := True;
 end;
+
 
 { ---------------------------------------------------------- }
 { Memo leeren                                                }
@@ -341,15 +370,15 @@ var
   ms, sec, min: QWord;
 begin
   if Time < 1000 then
-    Result := IntToStr(Time) + 'ms  '
+    Result := IntToStr(Time) + ' ms  '
 
-  else if Time <= 60000 then
+  else if Time < 60000 then
   begin
     sec := Time div 1000;
     ms := Time mod 1000;
 
     Result := IntToStr(sec) + ':' +
-              IntToStr(ms) + 'sec  ';
+              Format('%.3d', [ms]) + ' sec  ';
   end
   else
   begin
@@ -360,10 +389,11 @@ begin
     sec := sec mod 60;
 
     Result := IntToStr(min) + ':' +
-              IntToStr(sec) + ':' +
-              IntToStr(ms) + 'min  ';
+              Format('%.2d', [sec]) + ':' +
+              Format('%.3d', [ms]) + ' min  ';
   end;
 end;
+
 
 { ---------------------------------------------------------- }
 { Konstruktor                                                }

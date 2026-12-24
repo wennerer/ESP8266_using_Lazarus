@@ -50,6 +50,26 @@ resourcestring
   cleansuc           = 'Clean successfully. Exit code: ';
   fullcleanerr       = 'ERROR: FullClean failed. Exit code: ';
   fullcleansuc       = 'FullClean successfully. Exit code: ';
+  errsave            = 'Error by Saving';
+  patherr            = 'Please check your project path for spaces or unauthorised special characters!';
+  conferr            = 'Configuration error: ';
+  becon              = 'Connection is being established';
+  unserpo            = 'Unable to open the serial port!';
+  br74               = 'The baud rate 74880 could not be set!';
+  succcon            = 'Connection to the serial port established';
+  sererr             = 'Serial error: ';
+  serclo             = 'Serial port is closing...';
+  pocl               = 'The serial port has been closed!';
+  noser              = 'No serial connection!';
+  errdat             = 'Error sending data';
+  resetsucc          = 'Reset sequence executed';
+  reseterr           = 'Error during the reset sequence';
+  ponofo             = 'Serial port not found: ';
+  errrepo            = 'Error reading the serial port!';
+  usbre              = 'USB device has been removed!';
+  reend              = 'Reception is ending.';
+  errmon             = 'Error in the UART monitor: ';
+
 
 
 implementation

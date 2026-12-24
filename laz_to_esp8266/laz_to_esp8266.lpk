@@ -28,6 +28,10 @@ A simple serial monitor for receiving data from an ESP8266."/>
         <Filename Value="stresp8266.pas"/>
         <UnitName Value="StrESP8266"/>
       </Item>
+      <Item>
+        <Filename Value="espreset.pas"/>
+        <UnitName Value="ESPReset"/>
+      </Item>
     </Files>
     <i18n>
       <EnableI18N Value="True"/>

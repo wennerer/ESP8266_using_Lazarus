@@ -11,6 +11,14 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Poedit 3.4.2\n"
 
+#: stresp8266.becon
+msgid "Connection is being established"
+msgstr "Verbindung wird hergestellt"
+
+#: stresp8266.br74
+msgid "The baud rate 74880 could not be set!"
+msgstr "Die Baudrate 74880 konnte nicht eingestellt werden!"
+
 #: stresp8266.buildexit
 msgid "First, create SDKConfig using menuconfig"
 msgstr "Erzeuge zunächst SDKConfig mittels menuconfig"
@@ -39,6 +47,10 @@ msgstr "Fehler beim Kompilieren!"
 msgid "Compiled successfully"
 msgstr "Erfolgreich kompiliert"
 
+#: stresp8266.conferr
+msgid "Configuration error: "
+msgstr "Fehler bei der Konfiguration: "
+
 #: stresp8266.del
 msgid "ESP8266 is being deleted..."
 msgstr "ESP8266 wird gelöscht..."
@@ -55,9 +67,25 @@ msgstr "ESP8266 erfolgreich gelöscht"
 msgid "ppudump error at: "
 msgstr "ppudump Fehler bei: "
 
+#: stresp8266.errdat
+msgid "Error sending data"
+msgstr "'Fehler beim Senden der Daten'"
+
+#: stresp8266.errmon
+msgid "Error in the UART monitor: "
+msgstr "Fehler im UART-Monitor:  "
+
 #: stresp8266.errorfound
 msgid "The project directory could not be found"
 msgstr "Das Projektverzeichnis kann nicht gefunden werden"
+
+#: stresp8266.errrepo
+msgid "Error reading the serial port!"
+msgstr "Fehler beim Lesen des seriellen Ports!"
+
+#: stresp8266.errsave
+msgid "Error by Saving"
+msgstr "Fehler beim Speichern"
 
 #: stresp8266.espcon
 msgid "Directory “espconfig” not found!"
@@ -153,6 +181,10 @@ msgstr "Kein aktives Projekt oder Hauptdatei gefunden!"
 msgid "Project not saved yet! Please save it first."
 msgstr "Projekt noch nicht gespeichert! Bitte zuerst speichern."
 
+#: stresp8266.noser
+msgid "No serial connection!"
+msgstr "Keine serielle Verbindung!"
+
 #: stresp8266.noterm
 msgid "No Terminal found!"
 msgstr "Kein Terminal gefunden!"
@@ -160,6 +192,30 @@ msgstr "Kein Terminal gefunden!"
 #: stresp8266.notfound
 msgid "Lazarus configuration path not found!"
 msgstr "Lazarus-Konfigurationspfad nicht gefunden!"
+
+#: stresp8266.patherr
+msgid "Please check your project path for spaces or unauthorised special characters!"
+msgstr "Bitte prüfe deinen Projektpfad auf Leerzeichen oder unerlaubte Sonderzeichen!"
+
+#: stresp8266.pocl
+msgid "The serial port has been closed!"
+msgstr "'Serial Port wurde geschlossen!"
+
+#: stresp8266.ponofo
+msgid "Serial port not found: "
+msgstr "Serieller Port nicht gefunden: "
+
+#: stresp8266.reend
+msgid "Reception is ending."
+msgstr "Empfang wird beendet."
+
+#: stresp8266.reseterr
+msgid "Error during the reset sequence"
+msgstr "Fehler bei Reset-Sequenz "
+
+#: stresp8266.resetsucc
+msgid "Reset sequence executed"
+msgstr "Reset-Sequenz ausgeführt "
 
 #: stresp8266.sdkconf1
 msgid "SDKConfig generates"
@@ -173,9 +229,29 @@ msgstr "Fehler beim Erzeugen der SDKConfig.inc"
 msgid "sdkconfig not found: "
 msgstr "sdkconfig nicht gefunden: "
 
+#: stresp8266.serclo
+msgid "Serial port is closing..."
+msgstr "Serial Port wird geschlossen..."
+
+#: stresp8266.sererr
+msgid "Serial error: "
+msgstr "Serieller Fehler:  "
+
+#: stresp8266.succcon
+msgid "Connection to the serial port established"
+msgstr "Verbindung zur seriellen Schnittstelle hergestellt"
+
+#: stresp8266.unserpo
+msgid "Unable to open the serial port!"
+msgstr "Serielle Schnittstelle konnte nicht geöffnet werden!"
+
 #: stresp8266.unterm
 msgid "Unsupported terminal: "
 msgstr "Nicht unterstützes Terminal: "
+
+#: stresp8266.usbre
+msgid "USB device has been removed!"
+msgstr "USB-Gerät wurde entfernt! "
 
 #: stresp8266.wentwrong1
 msgid "Something went wrong! It will use the port set in the UART monitor. The selected port is: "

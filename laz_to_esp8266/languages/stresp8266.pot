@@ -1,6 +1,14 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8"
 
+#: stresp8266.becon
+msgid "Connection is being established"
+msgstr ""
+
+#: stresp8266.br74
+msgid "The baud rate 74880 could not be set!"
+msgstr ""
+
 #: stresp8266.buildexit
 msgid "First, create SDKConfig using menuconfig"
 msgstr ""
@@ -29,6 +37,10 @@ msgstr ""
 msgid "Compiled successfully"
 msgstr ""
 
+#: stresp8266.conferr
+msgid "Configuration error: "
+msgstr ""
+
 #: stresp8266.del
 msgid "ESP8266 is being deleted..."
 msgstr ""
@@ -45,8 +57,24 @@ msgstr ""
 msgid "ppudump error at: "
 msgstr ""
 
+#: stresp8266.errdat
+msgid "Error sending data"
+msgstr ""
+
+#: stresp8266.errmon
+msgid "Error in the UART monitor: "
+msgstr ""
+
 #: stresp8266.errorfound
 msgid "The project directory could not be found"
+msgstr ""
+
+#: stresp8266.errrepo
+msgid "Error reading the serial port!"
+msgstr ""
+
+#: stresp8266.errsave
+msgid "Error by Saving"
 msgstr ""
 
 #: stresp8266.espcon
@@ -143,12 +171,40 @@ msgstr ""
 msgid "Project not saved yet! Please save it first."
 msgstr ""
 
+#: stresp8266.noser
+msgid "No serial connection!"
+msgstr ""
+
 #: stresp8266.noterm
 msgid "No Terminal found!"
 msgstr ""
 
 #: stresp8266.notfound
 msgid "Lazarus configuration path not found!"
+msgstr ""
+
+#: stresp8266.patherr
+msgid "Please check your project path for spaces or unauthorised special characters!"
+msgstr ""
+
+#: stresp8266.pocl
+msgid "The serial port has been closed!"
+msgstr ""
+
+#: stresp8266.ponofo
+msgid "Serial port not found: "
+msgstr ""
+
+#: stresp8266.reend
+msgid "Reception is ending."
+msgstr ""
+
+#: stresp8266.reseterr
+msgid "Error during the reset sequence"
+msgstr ""
+
+#: stresp8266.resetsucc
+msgid "Reset sequence executed"
 msgstr ""
 
 #: stresp8266.sdkconf1
@@ -163,8 +219,28 @@ msgstr ""
 msgid "sdkconfig not found: "
 msgstr ""
 
+#: stresp8266.serclo
+msgid "Serial port is closing..."
+msgstr ""
+
+#: stresp8266.sererr
+msgid "Serial error: "
+msgstr ""
+
+#: stresp8266.succcon
+msgid "Connection to the serial port established"
+msgstr ""
+
+#: stresp8266.unserpo
+msgid "Unable to open the serial port!"
+msgstr ""
+
 #: stresp8266.unterm
 msgid "Unsupported terminal: "
+msgstr ""
+
+#: stresp8266.usbre
+msgid "USB device has been removed!"
 msgstr ""
 
 #: stresp8266.wentwrong1

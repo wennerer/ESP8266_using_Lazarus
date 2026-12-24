@@ -8,7 +8,7 @@ unit laz_to_esp8266;
 interface
 
 uses
-  esp8266main, uartmonitor_frame, StrESP8266, LazarusPackageIntf;
+  esp8266main, uartmonitor_frame, StrESP8266, ESPReset, LazarusPackageIntf;
 
 implementation
 
