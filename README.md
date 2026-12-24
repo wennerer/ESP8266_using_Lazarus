@@ -2,13 +2,17 @@
 
 The ESP8266_using_Lazarus repository
 covers the installation and programming of an ESP8266 using Lazarus on Linux Mint. It is important to note that you only need to download the `installwizard.sh` script! Run the script in the terminal and enter the installation path. The wizard sets up FPC and Lazarus with an Extensa cross-compiler so that you can start programming straight away. In the script’s directory, there is a ReadMe.txt file which specifies which Linux distribution it has been tested on.
-The ‘DemoProjects’ folder contains simple example projects. In the ‘help’ directory, you will find tips on installation using VirtualBox and brief descriptions of the demo projects.
+The ‘DemoProjects’ folder contains simple example projects. In the ‘help’ directory, you will find tips on installing the software in VirtualBox and brief descriptions of the demo projects, including guidance on how to use the IDE.
+
+I found a great deal of information in the repository https://github.com/ccrause/fpc-esp-freertos/tree/master. I have taken some units from there. Please read the ReadMe file in the ‘units’ folder for details regarding the licence! The ‘installwizard.sh’ script and the ‘laz_to_esp8266’ package are licensed under the modified LGPL-2.
 
 **Achtung das Repository befindet sich noch im Aufbau!**
 
 Das Repository ESP8266_using_Lazarus
-behandelt die Installation und Programmierung eines ESP8266 mit Lazarus unter Linux Mint. Wichtig ist das nur das Skript installwizard,sh heruntergeladen werden muss! Das Skript im Terminal starten und Installationspfad eingeben. Der Wizard richtet FPC und Lazarus mit einem extensa-crosscompiler ein so das sofort mit dem Programmieren begonnen werden kann. Im Verzeichnis des Skriptes befindet sich eine ReadMe.txt in der steht mit welcher Linux-Distribution er getestet wurde. 
-Im Ordner DemoProjects befinden sich einfache Beispiel-Projekte. Im Verzeichnis help findet man Tipps zur Installation unter VirtualBox und kleine Beschreibungen der Demo-Projekte. 
+behandelt die Installation und Programmierung eines ESP8266 mit Lazarus unter Linux Mint. Wichtig ist das nur das Skript installwizard.sh heruntergeladen werden muss! Das Skript im Terminal starten und Installationspfad eingeben. Der Wizard richtet FPC und Lazarus mit einem extensa-crosscompiler ein so das sofort mit dem Programmieren begonnen werden kann. Im Verzeichnis des Skriptes befindet sich eine ReadMe.txt in der steht mit welcher Linux-Distribution er getestet wurde. 
+Im Ordner DemoProjects befinden sich einfache Beispiel-Projekte. Im Verzeichnis help findet man Tipps zur Installation unter VirtualBox und kleine Beschreibungen der Demo-Projekte mit Hinweisen zur Bedienung der IDE.
+
+Sehr viele Informationen fand ich im Repository https://github.com/ccrause/fpc-esp-freertos/tree/master . Einige Units habe ich von dort übernommen. Bitte im Ordner units die ReadMe Datei für Hinweise zur Lizens lesen! Die installwizard.sh und das Package laz_to_esp8266 stehen unter der modified LGPL-2.
 
 
 ![](images/esp8266usinglaz.png)
