@@ -150,7 +150,7 @@ begin
        ShowMessage('Die Baudrate 74880 konnte nicht eingestellt werden!');
      end;
 
-    SerFlushInput(ser);
+    //SerFlushInput(ser);
 
     Memo1.Lines.Add('Device: ' + Port);
     Memo1.Lines.Add('Baudrate: ' + IntToStr(baud));

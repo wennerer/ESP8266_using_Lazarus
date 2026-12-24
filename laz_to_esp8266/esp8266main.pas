@@ -220,19 +220,6 @@ end;
 
 //xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 function ProjectHasUnsavedChanges: Boolean;
 var
   P: TLazProject;
@@ -840,12 +827,12 @@ var
   SR            : TSearchRec;
   Buffer        : array[0..4095] of Byte;
   BytesRead     : Integer;
-  Chunk         : String;
+ // Chunk         : String;
   Pending       : String;
-  Line          : String;
-  LineBreakPos  : Integer;
+  //Line          : String;
+  //LineBreakPos  : Integer;
   MsgLine       : TMessageLine;
-  Path        : string;
+  //Path        : string;
   i           : Integer;
 
   procedure AddMessage(const ALine: string);
@@ -862,6 +849,17 @@ var
 
 begin
   Result := False;
+
+  // Änderungen aller geöffneten Quelltexteditoren
+  // in den CodeTools-Cache übernehmen
+  LazarusIDE.SaveSourceEditorChangesToCodeCache(nil);
+
+  // Projekt und Quelldateien auf Festplatte speichern
+  if LazarusIDE.DoSaveProject([]) <> 1 then
+   begin
+    showmessage('Error by Saving');
+    Exit;
+   end;
 
   LAZDir := GetEnvironmentVariable('LAZ_DIR');
 
@@ -1013,6 +1011,7 @@ var
 begin
 // Nachrichtenfenster aktivieren und nach vorne holen
  IDEMessagesWindow.Clear;
+
  IDEWindowCreators.ShowForm(IDEMessagesWindow, True);
 
   LAZDir := GetEnvironmentVariable('LAZ_DIR');
@@ -1024,6 +1023,10 @@ begin
 
   // Projektverzeichnis ermitteln
   ProjectPath := GetProjectPath;
+
+  //falls nötig kompilieren und speichern
+  if ProjectHasUnsavedChanges then CompileLazarusProject(ProjectPath);
+
 
   P := TProcess.Create(nil);
   try
