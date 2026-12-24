@@ -23,6 +23,9 @@ Kconfig*
 ldgen_libraries
 *.res
 sdk*
+*.odt
+installwizard
+*.md
 
 
 
