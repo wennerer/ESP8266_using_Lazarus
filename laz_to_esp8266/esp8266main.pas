@@ -679,6 +679,7 @@ begin
   end;
 end;
 
+(*
 procedure ReloadProjectLPR;
 var
   ProjectFile: string;
@@ -697,7 +698,8 @@ begin
  LazarusIDE.DoRevertEditorFile(ProjectFile);
 
 end;
-
+*)
+(*
 //SDKConfig im Projektverzeichniss finden
 procedure InsertSDKConfigInclude;
 var
@@ -738,12 +740,46 @@ begin
     SL.Free;
   end;
 end;
+*)
+
+function IsValidProjectPath(const APath: string;
+ out ErrorText: string): Boolean;
+var
+ i: Integer;
+ c: Char;
+begin
+ Result := False;
+ ErrorText := '';
+
+ if Trim(APath) = '' then
+ begin
+   ErrorText := paemt;
+   Exit;
+ end;
+
+ for i := 1 to Length(APath) do
+ begin
+   c := APath[i];
+
+   if not (c in ['A'..'Z', 'a'..'z', '0'..'9',
+                 '_', '-', '.', '/']) then
+   begin
+     ErrorText := invchar+'"' +
+                  c + '"' + LineEnding + onlylet;
+     Exit;
+   end;
+ end;
+
+ Result := True;
+end;
 
 
 //SDKConfig mittels menuconfig erzeugen
 procedure OnCmdSDKClick(Sender: TObject);
 var ProjectPath : string;
+    ErrorText   : string;
     aFile       : TStringList;
+
 begin
  // Nachrichtenfenster aktivieren und nach vorne holen
  IDEMessagesWindow.Clear;
@@ -764,7 +800,16 @@ begin
   end;
 
 
-ProjectPath := GetProjectPath;
+ ProjectPath := GetProjectPath;
+
+ if not IsValidProjectPath(ProjectPath, ErrorText) then
+  begin
+    MessageDlg(invpath,
+      ErrorText + LineEnding + LineEnding +
+      difpath ,
+      mtError, [mbOK], 0);
+    Exit;
+  end;
 
 if not ForceDirectories(ProjectPath + 'espconfig' + PathDelim + 'main') then
 begin
@@ -814,7 +859,7 @@ end;
  'espconfig' + DirectorySeparator + 'sdkconfig',IncludeTrailingPathDelimiter(ProjectPath) +
  'sdkconfig.inc');
 
- InsertSDKConfigInclude;
+ //InsertSDKConfigInclude;
 
 
  if fileexists(ProjectPath+'sdkconfig.inc') then
@@ -1461,78 +1506,6 @@ begin
   end;
 end;
 
-procedure GenerateCMakeLists;
-var
-  SL: TStringList;
-  i: Integer;
-  ObjFile: string;
-begin
-  SL := TStringList.Create;
-  try
-    SL.Add('set(PASCAL_OBJ_DIR "${CMAKE_CURRENT_LIST_DIR}/../../lib/xtensa-freertos")');
-    SL.Add('set(FPC_RTL_DIR "$ENV{LAZ_DIR}/fpc/lib/fpc/3.3.1/units/xtensa-freertos/rtl")');
-    SL.Add('');
-    SL.Add('idf_component_register(');
-    SL.Add('    SRCS');
-
-    // Hauptprogramm
-    SL.Add('        "${PASCAL_OBJ_DIR}/'+GetProjectFile+'.o"');
-
-    // Automatisch ermittelte Objektdateien
-    for i := 0 to ObjectFiles.Count - 1 do
-    begin
-      ObjFile := ObjectFiles[i];
-
-      if FileExists(GetProjectPath + 'lib/xtensa-freertos/' + ObjFile) then
-        SL.Add('        "${PASCAL_OBJ_DIR}/' + ObjFile + '"')
-      else
-        SL.Add('        "${FPC_RTL_DIR}/' + ObjFile + '"');
-    end;
-
-    SL.Add('    INCLUDE_DIRS "."');
-    SL.Add('    REQUIRES esp8266 pthread');
-    SL.Add(')');
-    SL.Add('');
-
-    SL.SaveToFile(GetProjectPath +
-      'espconfig/main/CMakeLists.txt');
-
-  finally
-    SL.Free;
-  end;
-end;
-
-procedure StartScan;
-var
-  i: Integer;
-begin
-  VisitedUnits := TStringList.Create;
-  ObjectFiles := TStringList.Create;
-  StaticLibraries := TStringList.Create;
-  try
-    VisitedUnits.CaseSensitive := False;
-    ObjectFiles.CaseSensitive := False;
-    StaticLibraries.CaseSensitive := False;
-
-    // Direkte Units des Hauptprogramms dynamisch ermitteln
-    for i := 0 to MainProgramUnits.Count - 1 do
-      ScanPPU(MainProgramUnits[i]);
-
-    // Target-Unit separat behandeln
-    ScanPPU('esp8266rtos_30400');
-
-   // CMake-Datei erzeugen, solange die Listen noch existieren
-    GenerateCMakeLists;
-  finally
-    StaticLibraries.Free;
-    ObjectFiles.Free;
-    VisitedUnits.Free;
-  end;
-end;
-
-
-
-
 procedure ScanMainUses(const SourceFile: string);
 var
   SL: TStringList;
@@ -1664,7 +1637,210 @@ begin
       MainProgramUnits.Add(LowerCase(Token));
 end;
 
+function GetRequiredComponents: string;
+var
+  Components: TStringList;
+  i: Integer;
+  UnitName: string;
 
+  procedure AddComponent(const Name: string);
+  begin
+    if Components.IndexOf(Name) < 0 then
+      Components.Add(Name);
+  end;
+
+begin
+  Components := TStringList.Create;
+  try
+    // Grundkomponenten
+    AddComponent('esp8266');
+    AddComponent('pthread');
+
+    for i := 0 to MainProgramUnits.Count - 1 do
+    begin
+      UnitName := LowerCase(MainProgramUnits[i]);
+
+      // HTTP
+      if UnitName = 'esp_http_server' then
+        AddComponent('esp_http_server');
+
+      if UnitName = 'esp_http_client' then
+        AddComponent('esp_http_client');
+
+      if UnitName = 'http_parser' then
+        AddComponent('http_parser');
+
+      // WLAN und Netzwerk
+      if UnitName = 'esp_wifi' then
+        AddComponent('esp_wifi');
+
+      if UnitName = 'esp_wifi_types' then
+        AddComponent('esp_wifi');
+
+      if UnitName = 'esp_netif' then
+        AddComponent('esp_netif');
+
+      if UnitName = 'tcpip_adapter' then
+        AddComponent('tcpip_adapter');
+
+      if UnitName = 'dhcpserver' then
+        AddComponent('lwip');
+
+      // Event-System
+      if UnitName = 'esp_event' then
+        AddComponent('esp_event');
+
+      if UnitName = 'esp_event_base' then
+        AddComponent('esp_event');
+
+      if UnitName = 'esp_event_legacy' then
+        AddComponent('esp_event');
+
+      // NVS
+      if UnitName = 'nvs' then
+        AddComponent('nvs_flash');
+
+      if UnitName = 'nvs_flash' then
+        AddComponent('nvs_flash');
+
+      // SPIFFS
+      if UnitName = 'esp_spiffs' then
+        AddComponent('spiffs');
+
+      // System
+      if UnitName = 'esp_system' then
+        AddComponent('esp_system');
+
+      if UnitName = 'esp_log' then
+        AddComponent('log');
+
+      if UnitName = 'esp_log2' then
+        AddComponent('log');
+
+      // Heap
+      if UnitName = 'esp_heap_caps' then
+        AddComponent('heap');
+
+      if UnitName = 'esp_heap_config' then
+        AddComponent('heap');
+
+      // OTA
+      if UnitName = 'esp_ota_ops' then
+        AddComponent('app_update');
+
+      if UnitName = 'esp_partition' then
+        AddComponent('spi_flash');
+
+      // SNTP
+      if UnitName = 'esp_sntp' then
+        AddComponent('lwip');
+
+      // LWIP-Units
+      if Copy(UnitName, 1, 5) = 'lwip_' then
+        AddComponent('lwip');
+
+      if UnitName = 'ip4_addr' then
+        AddComponent('lwip');
+
+      if UnitName = 'ip6_addr' then
+        AddComponent('lwip');
+
+      if UnitName = 'ip_addr' then
+        AddComponent('lwip');
+
+      // FreeRTOS
+      if (UnitName = 'freertos') or
+         (UnitName = 'task') or
+         (UnitName = 'queue') or
+         (UnitName = 'semphr') or
+         (UnitName = 'timers') or
+         (UnitName = 'event_groups') or
+         (UnitName = 'fthreads') then
+        AddComponent('pthread');
+
+    end;
+
+    Result := StringReplace(
+      Trim(Components.Text),
+      LineEnding,
+      ' ',
+      [rfReplaceAll]
+    );
+
+  finally
+    Components.Free;
+  end;
+end;
+
+procedure GenerateCMakeLists;
+var
+  SL: TStringList;
+  i: Integer;
+  ObjFile: string;
+begin
+  SL := TStringList.Create;
+  try
+    SL.Add('set(PASCAL_OBJ_DIR "${CMAKE_CURRENT_LIST_DIR}/../../lib/xtensa-freertos")');
+    SL.Add('set(FPC_RTL_DIR "$ENV{LAZ_DIR}/fpc/lib/fpc/3.3.1/units/xtensa-freertos/rtl")');
+    SL.Add('');
+    SL.Add('idf_component_register(');
+    SL.Add('    SRCS');
+
+    // Hauptprogramm
+    SL.Add('        "${PASCAL_OBJ_DIR}/'+GetProjectFile+'.o"');
+
+    // Automatisch ermittelte Objektdateien
+    for i := 0 to ObjectFiles.Count - 1 do
+    begin
+      ObjFile := ObjectFiles[i];
+
+      if FileExists(GetProjectPath + 'lib/xtensa-freertos/' + ObjFile) then
+        SL.Add('        "${PASCAL_OBJ_DIR}/' + ObjFile + '"')
+      else
+        SL.Add('        "${FPC_RTL_DIR}/' + ObjFile + '"');
+    end;
+
+    SL.Add('    INCLUDE_DIRS "."');
+    //SL.Add('    REQUIRES esp8266 pthread esp_http_server');
+    SL.Add('    REQUIRES ' + GetRequiredComponents);
+    SL.Add(')');
+    SL.Add('');
+
+    SL.SaveToFile(GetProjectPath +
+      'espconfig/main/CMakeLists.txt');
+
+  finally
+    SL.Free;
+  end;
+end;
+
+procedure StartScan;
+var
+  i: Integer;
+begin
+  VisitedUnits := TStringList.Create;
+  ObjectFiles := TStringList.Create;
+  StaticLibraries := TStringList.Create;
+  try
+    VisitedUnits.CaseSensitive := False;
+    ObjectFiles.CaseSensitive := False;
+    StaticLibraries.CaseSensitive := False;
+
+    // Direkte Units des Hauptprogramms dynamisch ermitteln
+    for i := 0 to MainProgramUnits.Count - 1 do
+      ScanPPU(MainProgramUnits[i]);
+
+    // Target-Unit separat behandeln
+    ScanPPU('esp8266rtos_30400');
+
+   // CMake-Datei erzeugen, solange die Listen noch existieren
+    GenerateCMakeLists;
+  finally
+    StaticLibraries.Free;
+    ObjectFiles.Free;
+    VisitedUnits.Free;
+  end;
+end;
 
 // Build erzeugen
 procedure OnCmdBuildClick(Sender: TObject);
@@ -1672,15 +1848,28 @@ var
   P              : TProcess;
   ProjectPath    : String;
   IDFPath        : String;
-  //TerminalName   : String;
+  //TerminalName : String;
   BuildScript    : String;
   ExitCode       : Integer;
-  //TargetDir      : string;
+  Pending        : string;
   Buffer         : array[0..4095] of Byte;
   BytesRead      : LongInt;
   i              : Integer;
   LineBuffer     : String;
   MsgLine        : TMessageLine;
+
+  procedure AddMessage(const ALine: string);
+  begin
+    if ALine = '' then
+      Exit;
+
+    MsgLine := IDEMessagesWindow.AddCustomMessage(
+      GetBuildUrgency(ALine), ALine);
+
+    IDEMessagesWindow.SelectMsgLine(MsgLine);
+    Application.ProcessMessages;
+  end;
+
 begin
 
  // Nachrichtenfenster aktivieren und nach vorne holen
@@ -1778,64 +1967,49 @@ end;
 
         for i := 0 to BytesRead - 1 do
         begin
-          if Buffer[i] = 10 then
-          begin
-            if LineBuffer <> '' then
+          case Buffer[i] of
+
+            10: // LF
             begin
-               MsgLine := IDEMessagesWindow.AddCustomMessage(
-                mluImportant, LineBuffer);
-              // Zur letzten Meldung scrollen
-               IDEMessagesWindow.SelectMsgLine(MsgLine);
-
-              // Auswahl wieder aufheben
-               IDEMessagesWindow.SelectMsgLine(nil);
-
-              LineBuffer := '';
+              AddMessage(Pending);
+              Pending := '';
             end;
-          end
-          else if Buffer[i] <> 13 then
-            LineBuffer := LineBuffer + Chr(Buffer[i]);
+
+            13: // CR: Fortschrittszeile
+            begin
+              AddMessage(Pending);
+              Pending := '';
+            end;
+
+          else
+            Pending := Pending + Chr(Buffer[i]);
+
+          end;
         end;
       end
       else
         Sleep(10);
 
-      // Lazarus-Oberfläche aktuell halten
       Application.ProcessMessages;
     end;
 
-    // Letzte Zeile ausgeben falls kein Zeilenumbruch vorhanden
-    if LineBuffer <> '' then
-     begin
-      MsgLine := IDEMessagesWindow.AddCustomMessage(
-       mluImportant, LineBuffer);
-      IDEMessagesWindow.SelectMsgLine(MsgLine);
-      IDEMessagesWindow.SelectMsgLine(nil);
-     end;
+    // Letzte Zeile ohne Zeilenumbruch ausgeben
+    if Pending <> '' then
+      AddMessage(Pending);
 
-    // Exit-Code des Build-Prozesses
-    ExitCode := P.ExitStatus;
+    P.WaitOnExit;
+
+    if P.ExitStatus <> 0 then  AddMessage(buildfaild + ', ExitCode: '+IntToStr(P.ExitStatus));
+    if P.ExitStatus = 0 then  AddMessage(buildsuc+ ', ExitCode: ' + IntToStr(P.ExitStatus));
+    if ExitCode = 203 then AddMessage(notfmem+ ', ExitCode: ' + IntToStr(P.ExitStatus));
 
   finally
     P.Free;
   end;
 
-  // Ergebnis anzeigen
-  if ExitCode = 0 then
-    MsgLine :=IDEMessagesWindow.AddCustomMessage(mluImportant, buildsuc)
-  else
-  begin
-    MsgLine :=IDEMessagesWindow.AddCustomMessage(
-      mluError, buildfaild + IntToStr(ExitCode));
-    Exit;
-  end;
-  // Zur letzten Meldung scrollen
-  IDEMessagesWindow.SelectMsgLine(MsgLine);
-
-  // Auswahl wieder aufheben
   IDEMessagesWindow.SelectMsgLine(nil);
-
 end;
+
 
 
 

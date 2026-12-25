@@ -1,5 +1,4 @@
 program hello;
-{$I ./sdkconfig.inc}
 
 uses
 fmem,

@@ -1,5 +1,4 @@
 program send_string;
-{$I ./sdkconfig.inc}
 
 uses
 fmem,

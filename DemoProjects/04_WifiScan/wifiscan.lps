@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CONFIG>
+  <ProjectSession>
+    <Version Value="12"/>
+    <BuildModes Active="ESP8266"/>
+    <Units>
+      <Unit>
+        <Filename Value="wifiscan.lpr"/>
+        <IsPartOfProject Value="True"/>
+        <IsVisibleTab Value="True"/>
+        <CursorPos X="22" Y="6"/>
+        <UsageCount Value="20"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="../../../../../Programme/ESP8266_using_Lazarus/lazarus/components/laz_to_esp8266/esp8266main.pas"/>
+        <EditorIndex Value="-1"/>
+        <TopLine Value="1821"/>
+        <CursorPos X="24" Y="1832"/>
+        <UsageCount Value="10"/>
+        <Bookmarks Count="1">
+          <Item0 X="52" Y="1828" Left="1" Top="1820"/>
+        </Bookmarks>
+      </Unit>
+      <Unit>
+        <Filename Value="../../../../../Programme/ESP8266_using_Lazarus/lazarus/components/laz_to_esp8266/stresp8266.pas"/>
+        <UnitName Value="StrESP8266"/>
+        <EditorIndex Value="-1"/>
+        <TopLine Value="52"/>
+        <CursorPos X="10" Y="72"/>
+        <UsageCount Value="10"/>
+      </Unit>
+    </Units>
+    <JumpHistory>
+      <Position>
+        <Filename Value="wifiscan.lpr"/>
+        <Caret Line="174"/>
+      </Position>
+    </JumpHistory>
+    <RunParams>
+      <FormatVersion Value="2"/>
+      <Modes ActiveMode=""/>
+    </RunParams>
+  </ProjectSession>
+</CONFIG>

@@ -1,5 +1,4 @@
 //from/von ccrause
-{$I ./sdkconfig.inc}
 //https://forum.lazarus.freepascal.org/index.php/topic,57725.msg430121.html#msg430121
 
 program blinker;

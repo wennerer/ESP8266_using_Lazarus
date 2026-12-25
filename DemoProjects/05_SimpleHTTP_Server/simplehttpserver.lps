@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CONFIG>
+  <ProjectSession>
+    <Version Value="12"/>
+    <BuildModes Active="ESP8266"/>
+    <Units>
+      <Unit>
+        <Filename Value="simplehttpserver.lpr"/>
+        <IsPartOfProject Value="True"/>
+        <IsVisibleTab Value="True"/>
+        <CursorPos Y="2"/>
+        <UsageCount Value="50"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="../../../../../../Programme/ESP8266_using_Lazarus/cross/units/wificonnect.pas"/>
+        <EditorIndex Value="-1"/>
+        <CursorPos X="11"/>
+        <UsageCount Value="8"/>
+      </Unit>
+      <Unit>
+        <Filename Value="../../../../../../Programme/ESP8266_using_Lazarus/cross/units/wifi_connect.pas"/>
+        <EditorIndex Value="-1"/>
+        <UsageCount Value="21"/>
+      </Unit>
+      <Unit>
+        <Filename Value="../../../../../../Programme/ESP8266_using_Lazarus/cross/units/event_groups.pp"/>
+        <EditorIndex Value="-1"/>
+        <CursorPos X="46" Y="18"/>
+        <UsageCount Value="8"/>
+      </Unit>
+      <Unit>
+        <Filename Value="../../../../../../Programme/ESP8266_using_Lazarus/cross/units/freertosconfig.inc"/>
+        <EditorIndex Value="-1"/>
+        <CursorPos X="2" Y="2"/>
+        <UsageCount Value="10"/>
+      </Unit>
+      <Unit>
+        <Filename Value="../../../../../../Programme/ESP8266_using_Lazarus/lazarus/components/laz_to_esp8266/esp8266main.pas"/>
+        <EditorIndex Value="-1"/>
+        <TopLine Value="849"/>
+        <CursorPos X="4" Y="862"/>
+        <UsageCount Value="21"/>
+        <Bookmarks Count="2">
+          <Item0 Y="1775" Left="1" Top="1775"/>
+          <Item1 X="29" Y="683" Left="1" Top="673" ID="1"/>
+        </Bookmarks>
+      </Unit>
+      <Unit>
+        <Filename Value="../../../../../../Programme/ESP8266_using_Lazarus/lazarus/components/laz_to_esp8266/stresp8266.pas"/>
+        <UnitName Value="StrESP8266"/>
+        <EditorIndex Value="-1"/>
+        <TopLine Value="52"/>
+        <CursorPos X="78" Y="75"/>
+        <UsageCount Value="10"/>
+      </Unit>
+      <Unit>
+        <Filename Value="../../../../../../Programme/ESP8266_using_Lazarus/cross/units/esp_http_server.pp"/>
+        <EditorIndex Value="-1"/>
+        <CursorPos X="6"/>
+        <UsageCount Value="10"/>
+      </Unit>
+    </Units>
+    <JumpHistory HistoryIndex="3">
+      <Position>
+        <Filename Value="simplehttpserver.lpr"/>
+        <Caret Line="21" Column="14"/>
+      </Position>
+      <Position>
+        <Filename Value="simplehttpserver.lpr"/>
+        <Caret Line="6" Column="22"/>
+      </Position>
+      <Position>
+        <Filename Value="simplehttpserver.lpr"/>
+        <Caret Line="10" Column="8"/>
+      </Position>
+      <Position>
+        <Filename Value="simplehttpserver.lpr"/>
+        <Caret Line="2"/>
+      </Position>
+    </JumpHistory>
+    <RunParams>
+      <FormatVersion Value="2"/>
+      <Modes ActiveMode=""/>
+    </RunParams>
+  </ProjectSession>
+</CONFIG>

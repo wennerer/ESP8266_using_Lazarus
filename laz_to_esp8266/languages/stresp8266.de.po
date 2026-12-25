@@ -63,6 +63,10 @@ msgstr "FEHLER beim Löschen! Exit-Code: "
 msgid "ESP8266 successfully deleted"
 msgstr "ESP8266 erfolgreich gelöscht"
 
+#: stresp8266.difpath
+msgid "Please use a different project path."
+msgstr "Bitte verwende einen anderen Projektpfad."
+
 #: stresp8266.dumperr
 msgid "ppudump error at: "
 msgstr "ppudump Fehler bei: "
@@ -106,6 +110,14 @@ msgstr "FullClean erfolgreich. Exitcode: "
 #: stresp8266.idf
 msgid "IDF_PATH not found!"
 msgstr "IDF_PATH nicht gefunden!"
+
+#: stresp8266.invchar
+msgid "Invalid character in the project path: "
+msgstr "Unzulässiges Zeichen im Projektpfad:  "
+
+#: stresp8266.invpath
+msgid "Invalid project path"
+msgstr "Ungültiger Projektpfad "
 
 #: stresp8266.lazbuild
 msgid "lazbuild not found: "
@@ -189,9 +201,21 @@ msgstr "Keine serielle Verbindung!"
 msgid "No Terminal found!"
 msgstr "Kein Terminal gefunden!"
 
+#: stresp8266.notfmem
+msgid "Not enough memory! Is fmem loaded?"
+msgstr "Zuwenig Speicher! Ist fmem eingebunden? "
+
 #: stresp8266.notfound
 msgid "Lazarus configuration path not found!"
 msgstr "Lazarus-Konfigurationspfad nicht gefunden!"
+
+#: stresp8266.onlylet
+msgid "Only letters, numbers, _, -, . and / are permitted."
+msgstr "Erlaubt sind nur Buchstaben, Zahlen, _, -, . und /. "
+
+#: stresp8266.paemt
+msgid "The project path is empty!"
+msgstr "Der Projektpfad ist leer!"
 
 #: stresp8266.patherr
 msgid "Please check your project path for spaces or unauthorised special characters!"
@@ -211,11 +235,11 @@ msgstr "Empfang wird beendet."
 
 #: stresp8266.reseterr
 msgid "Error during the reset sequence"
-msgstr "Fehler bei Reset-Sequenz "
+msgstr "Fehler bei Reset-Sequenz"
 
 #: stresp8266.resetsucc
 msgid "Reset sequence executed"
-msgstr "Reset-Sequenz ausgeführt "
+msgstr "Reset-Sequenz ausgeführt"
 
 #: stresp8266.sdkconf1
 msgid "SDKConfig generates"
@@ -251,7 +275,7 @@ msgstr "Nicht unterstützes Terminal: "
 
 #: stresp8266.usbre
 msgid "USB device has been removed!"
-msgstr "USB-Gerät wurde entfernt! "
+msgstr "USB-Gerät wurde entfernt!"
 
 #: stresp8266.wentwrong1
 msgid "Something went wrong! It will use the port set in the UART monitor. The selected port is: "

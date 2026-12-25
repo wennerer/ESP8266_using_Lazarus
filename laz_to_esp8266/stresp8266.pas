@@ -69,6 +69,12 @@ resourcestring
   usbre              = 'USB device has been removed!';
   reend              = 'Reception is ending.';
   errmon             = 'Error in the UART monitor: ';
+  notfmem            = 'Not enough memory! Is fmem loaded?';
+  paemt              = 'The project path is empty!';
+  invchar            = 'Invalid character in the project path: ';
+  onlylet            = 'Only letters, numbers, _, -, . and / are permitted.';
+  invpath            = 'Invalid project path';
+  difpath            = 'Please use a different project path.';
 
 
 
